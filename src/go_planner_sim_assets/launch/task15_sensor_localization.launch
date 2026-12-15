@@ -1,0 +1,37 @@
+<launch>
+  <arg name="difficulty" default="easy"/><arg name="seed" default="0"/>
+  <arg name="override_start" default="false"/>
+  <arg name="start_x" default="-9.0"/><arg name="start_y" default="-3.0"/><arg name="start_yaw" default="0.0"/>
+  <arg name="urdf" default="$(find go_local_description)/models/go2w_piper.urdf"/>
+
+  <!-- Plant/truth is confined to the simulator and raw sensor source. -->
+  <node pkg="go_planner_sim_assets" type="go2w_kinematic_sim.py"
+        name="go2w_kinematic_sim" output="screen">
+    <param name="simulation_task" value="15"/>
+    <param name="simulation_difficulty" value="$(arg difficulty)"/>
+    <param name="simulation_seed" value="$(arg seed)"/>
+    <param if="$(arg override_start)" name="x" value="$(arg start_x)"/>
+    <param if="$(arg override_start)" name="y" value="$(arg start_y)"/>
+    <param if="$(arg override_start)" name="yaw" value="$(arg start_yaw)"/>
+    <param name="urdf" value="$(arg urdf)"/>
+    <param name="odom_topic" value="/sim/ground_truth/odom"/>
+    <param name="publish_tf" value="false"/>
+  </node>
+
+  <node pkg="go_planner_sim_assets" type="go2w_move_bridge.py"
+        name="go2w_move_bridge" output="screen">
+    <param name="drive_direction_policy" value="bidirectional"/>
+    <param name="max_vx" value="0.30"/><param name="max_vy" value="0.15"/>
+    <param name="max_vyaw" value="0.40"/><param name="watchdog_s" value="0.30"/>
+  </node>
+
+  <include file="$(find go_planner_sim_assets)/launch/sensor_fastlio_only.launch">
+    <arg name="task" value="15"/><arg name="difficulty" value="$(arg difficulty)"/>
+    <arg name="seed" value="$(arg seed)"/>
+    <arg name="ground_truth_odom" value="/sim/ground_truth/odom"/>
+    <arg name="horizontal_samples" value="560"/><arg name="vertical_samples" value="28"/>
+    <arg name="range_noise_std" value="0.0005"/>
+  </include>
+
+  <!-- No local planner or truth-map interface is started by this launch. -->
+</launch>

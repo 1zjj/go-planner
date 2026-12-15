@@ -1,0 +1,32 @@
+# ROS / Catkin build artifacts
+build/
+devel/
+install/
+logs/
+.catkin_workspace
+
+# Large recordings, dumps, archives & logs
+videos/
+results/
+*.mp4
+*.mkv
+*.avi
+*.webm
+*.bag
+*.zip
+*.log
+*.tmp
+
+# Large upstream FAST-LIO paper/gif assets
+src/third_party/FAST_LIO/doc/*.gif
+src/third_party/FAST_LIO/doc/*.pdf
+
+# Python / C++ / IDE artifacts
+__pycache__/
+*.py[cod]
+*.o
+*.so
+*.a
+.vscode/
+.idea/
+.DS_Store

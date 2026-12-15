@@ -1,0 +1,57 @@
+Panels:
+  - Class: rviz/Displays
+    Name: Displays
+  - Class: rviz/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz/Grid
+      Enabled: true
+      Name: Grid
+      Plane: XY
+      Plane Cell Count: 20
+      Reference Frame: <Fixed Frame>
+      Value: true
+    - Class: rviz/PointCloud2
+      Enabled: true
+      Name: Registered cloud (sensor, not map)
+      Topic: /cloud_registered
+      Queue Size: 2
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: FlatColor
+      Color: 180; 220; 255
+      Value: true
+    - Class: rviz/MarkerArray
+      Enabled: true
+      Name: Candidate, goal, tracked obstacles
+      Topic: /planning/markers
+      Queue Size: 10
+      Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 35; 35; 42
+    Fixed Frame: world
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz/Interact
+    - Class: rviz/MoveCamera
+    - Class: rviz/Select
+    - Class: rviz/FocusCamera
+    - Class: rviz/Measure
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Distance: 8
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0
+      Pitch: 0.7
+      Yaw: 0.8
+      Value: Orbit (rviz)
+Window Geometry:
+  Height: 900
+  Width: 1400

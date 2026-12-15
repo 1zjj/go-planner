@@ -1,0 +1,36 @@
+schema_version: 4
+task_id: 08
+variants:
+  easy:
+    boxes:
+    - name: thin_obstacle
+      center:
+      - 0
+      - 0.0
+      - 0.75
+      size:
+      - 0.05
+      - 0.16
+      - 1.5
+  normal:
+    boxes:
+    - name: thin_obstacle
+      center:
+      - 0
+      - 0.02
+      - 0.75
+      size:
+      - 0.025
+      - 0.14
+      - 1.5
+  hard:
+    boxes:
+    - name: thin_obstacle
+      center:
+      - 0
+      - 0.04
+      - 0.75
+      size:
+      - 0.012
+      - 0.12
+      - 1.5

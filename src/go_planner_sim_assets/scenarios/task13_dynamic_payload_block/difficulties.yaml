@@ -1,0 +1,39 @@
+schema_version: 4
+task_id: '13'
+variants:
+  easy:
+    event:
+      name: payload_intruder
+      center:
+      - 0.5
+      - 0.48
+      - 0.76
+      size:
+      - 0.28
+      - 0.28
+      - 0.55
+      progress: 0.6
+  normal:
+    event:
+      name: payload_intruder
+      center:
+      - 0.4
+      - 0.43
+      - 0.72
+      size:
+      - 0.34
+      - 0.34
+      - 0.65
+      progress: 0.58
+  hard:
+    event:
+      name: payload_intruder
+      center:
+      - 0.3
+      - 0.38
+      - 0.68
+      size:
+      - 0.42
+      - 0.42
+      - 0.75
+      progress: 0.55

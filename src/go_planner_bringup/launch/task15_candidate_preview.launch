@@ -1,0 +1,11 @@
+<launch>
+  <arg name="difficulty" default="easy"/>
+  <arg name="seed" default="0"/>
+  <arg name="start_rviz" default="true"/>
+  <include file="$(find go_planner_sim_assets)/launch/task15_candidate_preview.launch">
+    <arg name="difficulty" value="$(arg difficulty)"/>
+    <arg name="seed" value="$(arg seed)"/>
+  </include>
+  <node if="$(arg start_rviz)" pkg="rviz" type="rviz" name="go_planner_rviz"
+        args="-d $(find go_planner_bringup)/rviz/go_planner_preview.rviz" output="screen"/>
+</launch>

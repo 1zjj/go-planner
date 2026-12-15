@@ -1,0 +1,130 @@
+<launch>
+  <!-- Standalone Cluttered Stone Pillar Forest Demo (13.0 m x 6.5 m).
+       Completely independent of task1 1F mainline and task15.
+       100% FAST-LIO2 driven with ZERO /sim/* planner/shield/tracker subscriptions
+       and strict 3 cm raw point-cloud hard clearance redline intact. -->
+  <arg name="difficulty" default="normal"/>
+  <arg name="seed" default="0"/>
+  <arg name="scene_xml" default="$(find go_planner_sim_assets)/mujoco/scenes/pillar_forest_demo.xml"/>
+  <arg name="start_x" default="1.05"/>
+  <arg name="start_y" default="0.0"/>
+  <arg name="start_z" default="0.438"/>
+  <arg name="start_yaw" default="0.0"/>
+  <arg name="settle_duration_s" default="1.5"/>
+  <arg name="viewer" default="true"/>
+  <arg name="rviz" default="true"/>
+  <arg name="enable_actuation" default="true"/>
+  <arg name="candidate_hz" default="30.0"/>
+  <arg name="max_speed" default="0.22"/>
+  <arg name="max_yaw_rate" default="0.70"/>
+  <arg name="samples" default="512"/>
+  <arg name="nominal_base_height" default="0.439"/>
+  <arg name="horizontal_samples" default="420"/>
+  <arg name="vertical_samples" default="24"/>
+
+  <param name="/fastlio_world_bridge/maximum_vertical_excursion" value="2.5"/>
+
+  <!-- 1. MuJoCo physical robot plant with cinematic oblique overview camera -->
+  <node pkg="go_planner_sim_assets" type="go2w_mujoco_sim.py"
+        name="go2w_mujoco_sim" output="screen" required="true">
+    <param name="scene_xml" value="$(arg scene_xml)"/>
+    <param name="x" value="$(arg start_x)"/>
+    <param name="y" value="$(arg start_y)"/>
+    <param name="z" value="$(arg start_z)"/>
+    <param name="yaw" value="$(arg start_yaw)"/>
+    <param name="settle_duration_s" value="$(arg settle_duration_s)"/>
+    <param name="viewer" value="$(arg viewer)"/>
+    <param name="odom_topic" value="/sim/ground_truth/odom"/>
+    <param name="watchdog_s" value="0.30"/>
+    <rosparam param="viewer_lookat">[6.5, 0.1, 0.85]</rosparam>
+    <param name="viewer_distance" value="12.2"/>
+    <param name="viewer_azimuth" value="90.0"/>
+    <param name="viewer_elevation" value="-33.0"/>
+  </node>
+
+  <!-- 2. Twist -> /go2w/move_command safety watchdog bridge -->
+  <node pkg="go_planner_sim_assets" type="go2w_move_bridge.py"
+        name="go2w_move_bridge" output="screen">
+    <param name="drive_direction_policy" value="bidirectional"/>
+    <param name="max_vx" value="0.35"/>
+    <param name="max_vy" value="0.15"/>
+    <param name="max_vyaw" value="$(arg max_yaw_rate)"/>
+    <param name="watchdog_s" value="0.30"/>
+  </node>
+
+  <!-- 3. Sensor simulation (mid360_sim) + FAST-LIO2 mapping + world bridge -->
+  <include file="$(find go_planner_sim_assets)/launch/sensor_fastlio_only.launch">
+    <arg name="task" value="pillar_forest_demo"/>
+    <arg name="difficulty" value="$(arg difficulty)"/>
+    <arg name="seed" value="$(arg seed)"/>
+    <arg name="ground_truth_odom" value="/sim/ground_truth/odom"/>
+    <arg name="horizontal_samples" value="$(arg horizontal_samples)"/>
+    <arg name="vertical_samples" value="$(arg vertical_samples)"/>
+    <arg name="range_noise_std" value="0.0005"/>
+  </include>
+
+  <!-- 4. Perception dynamic tracker (100% FAST-LIO2 driven) -->
+  <node pkg="go_planner_perception" type="go_planner_dynamic_tracker_node"
+        name="go_planner_dynamic_tracker" output="screen">
+    <param name="base_height_m" value="$(arg nominal_base_height)"/>
+  </node>
+
+  <!-- 5. 30 Hz GPU whole-body MPPI + 7 Hz global 2.5D A* planner -->
+  <node pkg="go_planner_runtime" type="unverified_candidate_node"
+        name="whole_body_planner_node" output="screen" required="true">
+    <param name="payload_yaml" value="$(find go_local_description)/config/payloads.yaml"/>
+    <param name="payload_name" value="long_rod_1500"/>
+    <param name="publish_clearance_checked" value="true"/>
+    <param name="filter_self_returns_in_map" value="false"/>
+    <param name="candidate_hz" value="$(arg candidate_hz)"/>
+    <param name="samples" value="$(arg samples)"/>
+    <param name="iterations" value="3"/>
+    <param name="max_vx" value="$(arg max_speed)"/>
+    <param name="max_vy" value="0.0"/>
+    <param name="max_wz" value="$(arg max_yaw_rate)"/>
+    <param name="max_arm_velocity" value="1.20"/>
+    <param name="base_height_m" value="$(arg nominal_base_height)"/>
+    <param name="prefer_low_longitudinal_narrow" value="true"/>
+    <param name="soft_clearance_m" value="0.18"/>
+    <param name="w_soft_clearance" value="60.0"/>
+    <param name="smoothness_weight" value="0.60"/>
+    <param name="w_wz" value="0.22"/>
+    <param name="arm_goal_weight" value="0.05"/>
+    <param name="w_arm_vel" value="0.10"/>
+  </node>
+
+  <!-- 6. 50 Hz raw point-cloud safety shield (3 cm hard clearance intact) -->
+  <node pkg="go_planner_control" type="safety_shield_node"
+        name="go_planner_safety_shield" output="screen" required="true">
+    <param name="enable_actuation" value="$(arg enable_actuation)"/>
+    <param name="max_speed_m_s" value="$(arg max_speed)"/>
+    <param name="max_reverse_speed_m_s" value="0.30"/>
+    <param name="max_yaw_rate_rad_s" value="$(arg max_yaw_rate)"/>
+    <param name="max_arm_vel_rad_s" value="1.30"/>
+    <param name="max_base_accel_m_s2" value="0.80"/>
+    <param name="max_yaw_accel_rad_s2" value="1.20"/>
+    <param name="max_arm_accel_rad_s2" value="3.50"/>
+    <param name="slowdown_arm_scale_floor" value="0.70"/>
+    <param name="payload_yaml" value="$(find go_local_description)/config/payloads.yaml"/>
+    <param name="payload_name" value="long_rod_1500"/>
+    <param name="nominal_base_height" value="$(arg nominal_base_height)"/>
+  </node>
+
+  <!-- 7. URDF robot_description & robot_state_publisher for TF + RViz -->
+  <param name="robot_description"
+         command="python3 -c 'import re, sys; s=open(sys.argv[1]).read(); print(re.sub(r&quot;filename=\&quot;(?!package://|file://)&quot;, &quot;filename=\&quot;package://go_local_description/models/&quot;, s))' $(find go_local_description)/models/go2w_piper.urdf"/>
+  <node pkg="robot_state_publisher" type="robot_state_publisher"
+        name="go2w_piper_state_publisher" output="screen"/>
+
+  <!-- 8. Human-only RViz scene & payload visualizer -->
+  <node if="$(arg rviz)" pkg="go_planner_sim_assets" type="rviz_scene_visualizer.py"
+        name="rviz_scene_visualizer" output="screen">
+    <param name="task" value="pillar_forest_demo"/>
+    <param name="difficulty" value="$(arg difficulty)"/>
+    <param name="seed" value="$(arg seed)"/>
+  </node>
+
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="go_planner_interactive_rviz"
+        args="-d $(find go_planner_bringup)/rviz/go_planner_interactive.rviz"
+        output="screen"/>
+</launch>

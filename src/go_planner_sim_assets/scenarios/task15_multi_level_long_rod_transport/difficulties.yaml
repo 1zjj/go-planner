@@ -1,0 +1,396 @@
+schema_version: 4
+task_id: '15'
+variants:
+  easy:
+    gates:
+    - x: -7.4
+      y: -3.0
+      w: 1.05
+    beams:
+    - x: -5.3
+      y: -3.0
+      depth: 0.48
+      width: 2.3
+      h: 1.24
+    hanging_obstacles:
+    - name: upper_hanging_offset
+      center:
+      - 3.15
+      - 1.1
+      - 1.92
+      size:
+      - 0.42
+      - 0.9
+      - 0.28
+    terrain:
+      type: multi_level
+      platforms:
+      - region:
+        - - 1.0
+          - 4.4
+        - - -0.8
+          - 3.1
+        height: 0.48
+      stairs:
+      - name: ascent
+        start:
+        - -1.8
+        - 0.0
+        axis:
+        - 1
+        - 0
+        width: 1.45
+        steps: 8
+        tread: 0.35
+        rise: 0.06
+        direction: up
+        top_z: 0.48
+      - name: descent
+        start:
+        - 4.4
+        - 2.2
+        axis:
+        - 1
+        - 0
+        width: 1.45
+        steps: 8
+        tread: 0.35
+        rise: 0.06
+        direction: down
+        top_z: 0.48
+    railings:
+    - name: ascent_rail_left
+      start:
+      - -1.8
+      - 0
+      axis:
+      - 1
+      - 0
+      side: 1
+      width: 1.45
+      steps: 8
+      tread: 0.35
+      rise: 0.06
+      direction: up
+      top_z: 0.48
+    - name: ascent_rail_right
+      start:
+      - -1.8
+      - 0
+      axis:
+      - 1
+      - 0
+      side: -1
+      width: 1.45
+      steps: 8
+      tread: 0.35
+      rise: 0.06
+      direction: up
+      top_z: 0.48
+    - name: descent_rail_left
+      start:
+      - 4.4
+      - 2.2
+      axis:
+      - 1
+      - 0
+      side: 1
+      width: 1.45
+      steps: 8
+      tread: 0.35
+      rise: 0.06
+      direction: down
+      top_z: 0.48
+    - name: descent_rail_right
+      start:
+      - 4.4
+      - 2.2
+      axis:
+      - 1
+      - 0
+      side: -1
+      width: 1.45
+      steps: 8
+      tread: 0.35
+      rise: 0.06
+      direction: down
+      top_z: 0.48
+    event:
+      name: terminal_payload_intruder
+      center:
+      - 8.0
+      - 2.72
+      - 0.75
+      size:
+      - 0.24
+      - 0.24
+      - 0.62
+      progress: 0.86
+    task15_limits:
+      door_width: 1.05
+      beam_clearance: 1.24
+      l_corridor_width: 1.4
+      stair_width: 1.45
+      hanging_clearance: 1.3
+  normal:
+    gates:
+    - x: -7.4
+      y: -3.0
+      w: 0.95
+    beams:
+    - x: -5.3
+      y: -3.0
+      depth: 0.52
+      width: 2.3
+      h: 1.14
+    hanging_obstacles:
+    - name: upper_hanging_offset
+      center:
+      - 3.15
+      - 1.1
+      - 1.98
+      size:
+      - 0.42
+      - 0.9
+      - 0.28
+    terrain:
+      type: multi_level
+      platforms:
+      - region:
+        - - 1.0
+          - 4.4
+        - - -0.8
+          - 3.1
+        height: 0.64
+      stairs:
+      - name: ascent
+        start:
+        - -1.8
+        - 0.0
+        axis:
+        - 1
+        - 0
+        width: 1.32
+        steps: 8
+        tread: 0.35
+        rise: 0.08
+        direction: up
+        top_z: 0.64
+      - name: descent
+        start:
+        - 4.4
+        - 2.2
+        axis:
+        - 1
+        - 0
+        width: 1.32
+        steps: 8
+        tread: 0.35
+        rise: 0.08
+        direction: down
+        top_z: 0.64
+    railings:
+    - name: ascent_rail_left
+      start:
+      - -1.8
+      - 0
+      axis:
+      - 1
+      - 0
+      side: 1
+      width: 1.32
+      steps: 8
+      tread: 0.35
+      rise: 0.08
+      direction: up
+      top_z: 0.64
+    - name: ascent_rail_right
+      start:
+      - -1.8
+      - 0
+      axis:
+      - 1
+      - 0
+      side: -1
+      width: 1.32
+      steps: 8
+      tread: 0.35
+      rise: 0.08
+      direction: up
+      top_z: 0.64
+    - name: descent_rail_left
+      start:
+      - 4.4
+      - 2.2
+      axis:
+      - 1
+      - 0
+      side: 1
+      width: 1.32
+      steps: 8
+      tread: 0.35
+      rise: 0.08
+      direction: down
+      top_z: 0.64
+    - name: descent_rail_right
+      start:
+      - 4.4
+      - 2.2
+      axis:
+      - 1
+      - 0
+      side: -1
+      width: 1.32
+      steps: 8
+      tread: 0.35
+      rise: 0.08
+      direction: down
+      top_z: 0.64
+    event:
+      name: terminal_payload_intruder
+      center:
+      - 8.0
+      - 2.72
+      - 0.75
+      size:
+      - 0.32
+      - 0.32
+      - 0.7
+      progress: 0.86
+    task15_limits:
+      door_width: 0.95
+      beam_clearance: 1.14
+      l_corridor_width: 1.28
+      stair_width: 1.32
+      hanging_clearance: 1.2
+  hard:
+    gates:
+    - x: -7.4
+      y: -3.0
+      w: 0.87
+    beams:
+    - x: -5.3
+      y: -3.0
+      depth: 0.56
+      width: 2.3
+      h: 1.04
+    hanging_obstacles:
+    - name: upper_hanging_offset
+      center:
+      - 3.15
+      - 1.1
+      - 2.04
+      size:
+      - 0.42
+      - 0.9
+      - 0.28
+    terrain:
+      type: multi_level
+      platforms:
+      - region:
+        - - 1.0
+          - 4.4
+        - - -0.8
+          - 3.1
+        height: 0.8
+      stairs:
+      - name: ascent
+        start:
+        - -1.8
+        - 0.0
+        axis:
+        - 1
+        - 0
+        width: 1.2
+        steps: 8
+        tread: 0.35
+        rise: 0.1
+        direction: up
+        top_z: 0.8
+      - name: descent
+        start:
+        - 4.4
+        - 2.2
+        axis:
+        - 1
+        - 0
+        width: 1.2
+        steps: 8
+        tread: 0.35
+        rise: 0.1
+        direction: down
+        top_z: 0.8
+    railings:
+    - name: ascent_rail_left
+      start:
+      - -1.8
+      - 0
+      axis:
+      - 1
+      - 0
+      side: 1
+      width: 1.2
+      steps: 8
+      tread: 0.35
+      rise: 0.1
+      direction: up
+      top_z: 0.8
+    - name: ascent_rail_right
+      start:
+      - -1.8
+      - 0
+      axis:
+      - 1
+      - 0
+      side: -1
+      width: 1.2
+      steps: 8
+      tread: 0.35
+      rise: 0.1
+      direction: up
+      top_z: 0.8
+    - name: descent_rail_left
+      start:
+      - 4.4
+      - 2.2
+      axis:
+      - 1
+      - 0
+      side: 1
+      width: 1.2
+      steps: 8
+      tread: 0.35
+      rise: 0.1
+      direction: down
+      top_z: 0.8
+    - name: descent_rail_right
+      start:
+      - 4.4
+      - 2.2
+      axis:
+      - 1
+      - 0
+      side: -1
+      width: 1.2
+      steps: 8
+      tread: 0.35
+      rise: 0.1
+      direction: down
+      top_z: 0.8
+    event:
+      name: terminal_payload_intruder
+      center:
+      - 8.0
+      - 2.72
+      - 0.75
+      size:
+      - 0.4
+      - 0.4
+      - 0.78
+      progress: 0.86
+    task15_limits:
+      door_width: 0.87
+      beam_clearance: 1.04
+      l_corridor_width: 1.16
+      stair_width: 1.2
+      hanging_clearance: 1.1

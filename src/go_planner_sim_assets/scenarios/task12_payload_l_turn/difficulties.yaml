@@ -1,0 +1,63 @@
+schema_version: 4
+task_id: '12'
+variants:
+  easy:
+    boxes:
+    - name: l_inner_wall
+      center:
+      - -1.1
+      - 0.95
+      - 1.4
+      size:
+      - 5.8
+      - 6.1
+      - 2.8
+    - name: l_outer_corner
+      center:
+      - 3.65
+      - -3.65
+      - 1.4
+      size:
+      - 0.7
+      - 0.7
+      - 2.8
+  normal:
+    boxes:
+    - name: l_inner_wall
+      center:
+      - -0.98
+      - 0.83
+      - 1.4
+      size:
+      - 6.04
+      - 6.34
+      - 2.8
+    - name: l_outer_corner
+      center:
+      - 3.62
+      - -3.62
+      - 1.4
+      size:
+      - 0.76
+      - 0.76
+      - 2.8
+  hard:
+    boxes:
+    - name: l_inner_wall
+      center:
+      - -0.88
+      - 0.73
+      - 1.4
+      size:
+      - 6.24
+      - 6.54
+      - 2.8
+    - name: l_outer_corner
+      center:
+      - 3.58
+      - -3.58
+      - 1.4
+      size:
+      - 0.84
+      - 0.84
+      - 2.8

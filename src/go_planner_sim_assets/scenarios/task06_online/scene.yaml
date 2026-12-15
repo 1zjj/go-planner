@@ -1,0 +1,18 @@
+schema_version: 4
+task_id: '06'
+scene:
+  name: online
+  bounds:
+  - - -5
+    - 5
+  - - -3
+    - 3
+  start:
+  - -4
+  - 0
+  - 0
+  goal:
+  - 4
+  - 0
+  - 0
+  payload: rod

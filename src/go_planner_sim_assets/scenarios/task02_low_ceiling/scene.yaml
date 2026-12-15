@@ -1,0 +1,22 @@
+schema_version: 4
+task_id: '02'
+scene:
+  name: low_ceiling
+  bounds:
+  - - -3
+    - 3
+  - - -2
+    - 2
+  start:
+  - -2
+  - 0
+  - 0
+  goal:
+  - 2
+  - 0
+  - 0
+  payload: t_shape
+  checkpoints:
+  - - 0
+    - 0
+  note: Locked candidates; re-lock only after official-model measurement review.

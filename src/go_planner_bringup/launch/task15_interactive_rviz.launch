@@ -1,0 +1,49 @@
+<launch>
+  <!-- Interactive FAST-LIO2 closed-loop RViz launch.
+       All planning/tracking/control nodes remain 100% FAST-LIO2 driven with
+       zero simulation ground-truth subscriptions. Original preview launch is
+       strictly untouched. -->
+  <arg name="difficulty" default="easy"/>
+  <arg name="seed" default="0"/>
+  <arg name="override_start" default="false"/>
+  <arg name="start_x" default="-9.0"/>
+  <arg name="start_y" default="-3.0"/>
+  <arg name="start_yaw" default="0.0"/>
+  <arg name="enable_actuation" default="true"/>
+  <arg name="candidate_hz" default="30.0"/>
+  <arg name="max_speed" default="0.15"/>
+  <arg name="samples" default="512"/>
+  <arg name="rviz" default="true"/>
+
+  <include file="$(find go_planner_sim_assets)/launch/task15_closed_loop_test.launch">
+    <arg name="difficulty" value="$(arg difficulty)"/>
+    <arg name="seed" value="$(arg seed)"/>
+    <arg name="override_start" value="$(arg override_start)"/>
+    <arg name="start_x" value="$(arg start_x)"/>
+    <arg name="start_y" value="$(arg start_y)"/>
+    <arg name="start_yaw" value="$(arg start_yaw)"/>
+    <arg name="enable_actuation" value="$(arg enable_actuation)"/>
+    <arg name="candidate_hz" value="$(arg candidate_hz)"/>
+    <arg name="max_speed" value="$(arg max_speed)"/>
+    <arg name="samples" value="$(arg samples)"/>
+  </include>
+
+  <!-- Load go2w_piper.urdf with package:// mesh URIs resolved for RViz RobotModel -->
+  <param name="robot_description"
+         command="python3 -c 'import re, sys; s=open(sys.argv[1]).read(); print(re.sub(r&quot;filename=\&quot;(?!package://|file://)&quot;, &quot;filename=\&quot;package://go_local_description/models/&quot;, s))' $(find go_local_description)/models/go2w_piper.urdf"/>
+
+  <node pkg="robot_state_publisher" type="robot_state_publisher"
+        name="go2w_piper_state_publisher" output="screen"/>
+
+  <!-- Human-only RViz scene & payload visualizer (never consumed by planning/control) -->
+  <node pkg="go_planner_sim_assets" type="rviz_scene_visualizer.py"
+        name="rviz_scene_visualizer" output="screen">
+    <param name="task" value="15"/>
+    <param name="difficulty" value="$(arg difficulty)"/>
+    <param name="seed" value="$(arg seed)"/>
+  </node>
+
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="go_planner_interactive_rviz"
+        args="-d $(find go_planner_bringup)/rviz/go_planner_interactive.rviz"
+        output="screen"/>
+</launch>

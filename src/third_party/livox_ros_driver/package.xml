@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>livox_ros_driver</name>
+  <version>2.0.0</version>
+  <description>Message-only Livox ROS compatibility package for simulated FAST-LIO2 input.</description>
+  <maintainer email="maintainer@example.invalid">Local research maintainer</maintainer>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <build_depend>message_generation</build_depend>
+  <depend>std_msgs</depend>
+  <exec_depend>message_runtime</exec_depend>
+</package>

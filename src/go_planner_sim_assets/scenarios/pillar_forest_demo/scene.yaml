@@ -1,0 +1,44 @@
+schema_version: 4
+task_id: pillar_forest_demo
+scene:
+  name: cluttered_stone_pillar_forest
+  bounds:
+  - - 0.0
+    - 13.0
+  - - -3.25
+    - 3.25
+  start:
+  - 1.05
+  - 0.0
+  - 0.0
+  goal:
+  - 11.95
+  - 0.0
+  - 0.0
+  payload: long_rod_1500
+  start_arm: &id001
+  - 0.04643402
+  - 1.47736019
+  - -0.85645732
+  - -0.60127442
+  - 0.15154103
+  - 0.61906439
+  goal_arm: *id001
+  checkpoints:
+  - - 2.85
+    - 0.0
+  - - 4.05
+    - 0.45
+  - - 6.15
+    - 0.0
+  - - 7.65
+    - 0.25
+  - - 8.55
+    - -0.35
+  - - 10.02
+    - 0.0
+  - - 11.95
+    - 0.0
+  note: Dense sculpted 13m x 6.5m Cluttered Stone Pillar Forest v2 (15 tall pillars,
+    7 short stumps, 1.00 m low arch, 1.54 m mid canopy, 4 anchored diagonal struts,
+    3 cantilevered branches), 1:1 synced with mujoco/scenes/pillar_forest_demo.xml.

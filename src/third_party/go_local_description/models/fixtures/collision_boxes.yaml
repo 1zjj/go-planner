@@ -1,0 +1,13 @@
+schema_version: 1
+purpose: public_ci_collision_fixture
+note: This fixture is not eligible for dynamics or formal planning results.
+base:
+  center: [0.0, 0.0, 0.20]
+  size: [0.60, 0.42, 0.40]
+piper_links:
+  - {name: piper_link1, center: [0.0, 0.0, 0.08], size: [0.10, 0.10, 0.16]}
+  - {name: piper_link2, center: [0.0, 0.0, 0.13], size: [0.08, 0.08, 0.26]}
+  - {name: piper_link3, center: [0.0, 0.0, 0.11], size: [0.08, 0.08, 0.22]}
+  - {name: piper_link4, center: [0.0, 0.0, 0.08], size: [0.07, 0.07, 0.16]}
+  - {name: piper_link5, center: [0.0, 0.0, 0.06], size: [0.07, 0.07, 0.12]}
+  - {name: piper_link6, center: [0.0, 0.0, 0.05], size: [0.06, 0.06, 0.10]}

@@ -1,0 +1,96 @@
+Panels:
+  - Class: rviz/Displays
+    Name: Displays
+  - Class: rviz/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz/Grid
+      Enabled: true
+      Name: Ground Grid
+      Plane: XY
+      Plane Cell Count: 40
+      Cell Size: 0.5
+      Color: 95; 105; 120
+      Alpha: 0.45
+      Offset:
+        X: 0
+        Y: 0
+        Z: -0.392
+      Reference Frame: <Fixed Frame>
+      Value: true
+    - Class: rviz/RobotModel
+      Enabled: true
+      Name: Go2W + Piper
+      Robot Description: robot_description
+      Visual Enabled: true
+      Collision Enabled: false
+      Alpha: 1
+      TF Prefix: ""
+      Value: true
+    - Class: rviz/Marker
+      Enabled: true
+      Name: Payload (long_rod_1500)
+      Marker Topic: /vis/payload_marker
+      Queue Size: 5
+      Value: true
+    - Class: rviz/MarkerArray
+      Enabled: true
+      Name: Scene Buildings, Gates & Stairs
+      Marker Topic: /sim/vis_scene_markers
+      Queue Size: 10
+      Value: true
+    - Class: rviz/PointCloud2
+      Enabled: true
+      Name: FAST-LIO2 Registered Cloud
+      Topic: /cloud_registered
+      Queue Size: 2
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: FlatColor
+      Color: 160; 220; 255
+      Value: true
+    - Class: rviz/MarkerArray
+      Enabled: true
+      Name: MPPI Trajectory, A* Guide, Goal & Dynamic Tracks
+      Marker Topic: /planning/markers
+      Queue Size: 10
+      Value: true
+    - Class: rviz/Path
+      Enabled: true
+      Name: FAST-LIO2 Executed Path
+      Topic: /vis/executed_path
+      Color: 60; 230; 120
+      Line Style: Lines
+      Line Width: 0.03
+      Queue Size: 2
+      Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 28; 32; 40
+    Fixed Frame: world
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz/Interact
+    - Class: rviz/MoveCamera
+    - Class: rviz/Select
+    - Class: rviz/FocusCamera
+    - Class: rviz/SetGoal
+      Topic: /planning/goal_3d
+    - Class: rviz/Measure
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Distance: 9.5
+      Focal Point:
+        X: 1.5
+        Y: 0.0
+        Z: 0.0
+      Pitch: 0.65
+      Yaw: 0.95
+      Value: Orbit (rviz)
+Window Geometry:
+  Height: 920
+  Width: 1440

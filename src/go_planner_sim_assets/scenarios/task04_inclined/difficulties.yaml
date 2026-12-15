@@ -1,0 +1,18 @@
+schema_version: 4
+task_id: '04'
+variants:
+  easy:
+    terrain:
+      type: plane
+      slope_x: 0.08
+      slope_y: 0.02
+  normal:
+    terrain:
+      type: plane
+      slope_x: 0.14
+      slope_y: 0.04
+  hard:
+    terrain:
+      type: plane
+      slope_x: 0.2
+      slope_y: 0.06

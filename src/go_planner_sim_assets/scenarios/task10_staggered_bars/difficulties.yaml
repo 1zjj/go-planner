@@ -1,0 +1,24 @@
+schema_version: 4
+task_id: '10'
+variants:
+  easy:
+    beams:
+    - x: -0.65
+      y: 0
+      depth: 0.3
+      width: 2.1
+      h: 1.05
+  normal:
+    beams:
+    - x: -0.65
+      y: 0
+      depth: 0.34
+      width: 2.1
+      h: 0.94
+  hard:
+    beams:
+    - x: -0.65
+      y: 0
+      depth: 0.38
+      width: 2.1
+      h: 0.86

@@ -1,0 +1,38 @@
+# All units SI. Mount is a virtual rigid adapter, not a real gripper.
+rod:
+  mount_xyz: [0, 0, 0.10]
+  parts:
+    - {center: [0, 0, 0], size: [1.2, 0.05, 0.05]}
+long_rod_1500:
+  mount_xyz: [0, 0, 0.10]
+  mass_kg: 1.2
+  parts:
+    - {center: [0, 0, 0], size: [0.045, 1.5, 0.045]}
+plate:
+  mount_xyz: [0, 0, 0.10]
+  parts:
+    - {center: [0, 0, 0], size: [0.8, 0.4, 0.04]}
+l_shape:
+  mount_xyz: [0, 0, 0.10]
+  parts:
+    - {center: [0, 0, 0], size: [0.8, 0.07, 0.06]}
+    - {center: [-0.365, 0.215, 0], size: [0.07, 0.36, 0.06]}
+t_shape:
+  mount_xyz: [0, 0, 0.10]
+  parts:
+    - {center: [0, 0.25, 0], size: [0.8, 0.07, 0.06]}
+    - {center: [0, -0.015, 0], size: [0.07, 0.46, 0.06]}
+u_shape:
+  mount_xyz: [0, 0, 0.10]
+  parts:
+    - {center: [0, 0, 0], size: [0.8, 0.07, 0.06]}
+    - {center: [-0.365, 0.265, 0], size: [0.07, 0.46, 0.06]}
+    - {center: [0.365, 0.265, 0], size: [0.07, 0.46, 0.06]}
+irregular_frame:
+  mount_xyz: [0, 0, 0.10]
+  parts:
+    - {center: [0, 0, 0], size: [1.0, 0.07, 0.06]}
+    - {center: [0, 0.6, 0], size: [1.0, 0.07, 0.06]}
+    - {center: [-0.465, 0.3, 0], size: [0.07, 0.53, 0.06]}
+    - {center: [0.465, 0.3, 0], size: [0.07, 0.53, 0.06]}
+    - {center: [0.1, 0.3, 0], size: [0.6, 0.05, 0.06], rpy: [0, 0, 0.8]}

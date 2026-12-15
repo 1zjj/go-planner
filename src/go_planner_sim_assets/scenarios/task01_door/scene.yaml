@@ -1,0 +1,21 @@
+schema_version: 4
+task_id: '01'
+scene:
+  name: door
+  bounds:
+  - - -3
+    - 3
+  - - -2
+    - 2
+  start:
+  - -2
+  - 0
+  - 0
+  goal:
+  - 2
+  - 0
+  - 0
+  payload: rod
+  checkpoints:
+  - - 0
+    - 0

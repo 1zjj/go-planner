@@ -1,0 +1,46 @@
+common:
+  lid_topic: /livox/lidar
+  imu_topic: /livox/imu
+  time_sync_en: false
+  time_offset_lidar_to_imu: 0.0
+
+preprocess:
+  lidar_type: 1
+  scan_line: 4
+  blind: 0.15
+
+mapping:
+  # The deterministic simulator publishes bias-free, 100 Hz IMU data.  The
+  # real-sensor defaults (0.1 / 1e-4) let scan-matching noise move the weakly
+  # observable vertical state by several centimetres during each stop/start.
+  # These are simulation measurement-model parameters, not truth feedback.
+  # The simulator produces deterministic bias-free inertial measurements.
+  # Keep the propagation covariance below the real-sensor profile so a
+  # temporarily wall-dominated scan cannot pull the weakly observable Z
+  # state away from gravity during the first Task15 corridor.
+  # Conservative FAST-LIO defaults.  Making these unrealistically small
+  # over-constrains the synthetic IMU and caused catastrophic vertical
+  # divergence when a close wall dominated the scan match.
+  acc_cov: 0.01
+  gyr_cov: 0.01
+  b_acc_cov: 0.00001
+  b_gyr_cov: 0.00001
+  fov_degree: 360
+  det_range: 30.0
+  extrinsic_est_en: false
+  # Pose of the Livox point-cloud frame in the simulated base-frame IMU.
+  # This is the same base->lidar transform as the physical URDF assembly.
+  extrinsic_T: [0.31143572, 0.0, 0.05993187]
+  extrinsic_R: [ 0.707106781, 0.0, 0.707106781,
+                 0.0,         1.0, 0.0,
+                -0.707106781, 0.0, 0.707106781]
+
+publish:
+  path_en: false
+  scan_publish_en: true
+  dense_publish_en: true
+  scan_bodyframe_pub_en: false
+
+pcd_save:
+  pcd_save_en: false
+  interval: -1

@@ -1,0 +1,23 @@
+schema_version: 4
+task_id: '12'
+scene:
+  name: payload_l_turn
+  bounds:
+  - - -4.0
+    - 4.0
+  - - -4.0
+    - 4.0
+  start:
+  - -2.8
+  - -3.0
+  - 0
+  goal:
+  - 3.0
+  - 2.8
+  - 1.5707963
+  payload: irregular_frame
+  checkpoints:
+  - - 2.55
+    - -3.0
+  - - 2.55
+    - 2.8

@@ -1,0 +1,15 @@
+std_msgs/Header header
+uint8 TERRAIN_FLAT=0
+uint8 TERRAIN_STAIR=1
+uint8 ESCAPE_NONE=0
+uint8 ESCAPE_BACKTRACK=1
+uint8 ESCAPE_COMPACT_TURN=2
+uint8 HEALTH_OK=0
+uint8 HEALTH_DEGRADED=1
+uint8 HEALTH_STOP=2
+uint8 terrain_mode
+uint8 escape_state
+uint8 health_state
+bool force_replan
+string reason
+uint64 snapshot_version

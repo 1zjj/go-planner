@@ -1,0 +1,63 @@
+schema_version: 4
+task_id: '03'
+variants:
+  easy:
+    boxes:
+    - name: northwest_wall
+      center:
+      - -1.25
+      - 1.05
+      - 1.4
+      size:
+      - 5.5
+      - 5.9
+      - 2.8
+    - name: southeast_wall
+      center:
+      - 3.6
+      - -3.6
+      - 1.4
+      size:
+      - 0.8
+      - 0.8
+      - 2.8
+  normal:
+    boxes:
+    - name: northwest_wall
+      center:
+      - -1.1
+      - 0.9
+      - 1.4
+      size:
+      - 5.8
+      - 6.2
+      - 2.8
+    - name: southeast_wall
+      center:
+      - 3.6
+      - -3.6
+      - 1.4
+      size:
+      - 0.8
+      - 0.8
+      - 2.8
+  hard:
+    boxes:
+    - name: northwest_wall
+      center:
+      - -0.95
+      - 0.75
+      - 1.4
+      size:
+      - 6.1
+      - 6.5
+      - 2.8
+    - name: southeast_wall
+      center:
+      - 3.6
+      - -3.6
+      - 1.4
+      size:
+      - 0.8
+      - 0.8
+      - 2.8

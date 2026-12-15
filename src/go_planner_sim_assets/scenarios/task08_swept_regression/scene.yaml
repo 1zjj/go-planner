@@ -1,0 +1,20 @@
+schema_version: 4
+task_id: 08
+scene:
+  name: swept_regression
+  bounds:
+  - - -2.5
+    - 2.5
+  - - -2.5
+    - 2.5
+  start:
+  - -1.5
+  - 0
+  - 0
+  goal:
+  - 1.5
+  - 0
+  - 0
+  payload: rod
+  note: Thinner and laterally offset obstacles stress swept avoidance; no forced checkpoint
+    crosses the obstacle.

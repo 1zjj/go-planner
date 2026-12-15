@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>go_planner_mppi</name><version>0.1.0</version>
+  <description>GPU spline-sampled MPPI candidate generator for whole-body motion.</description>
+  <maintainer email="maintainer@example.com">go_planner</maintainer>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>go_planner_common</depend><depend>go_planner_perception</depend>
+</package>

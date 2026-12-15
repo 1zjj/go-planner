@@ -1,0 +1,30 @@
+schema_version: 4
+task_id: '00'
+variants:
+  easy:
+    start:
+    - -1.0
+    - 0
+    - 0
+    goal:
+    - 1.0
+    - 0
+    - 0
+  normal:
+    start:
+    - -1.6
+    - 0
+    - 0
+    goal:
+    - 1.6
+    - 0
+    - 0
+  hard:
+    start:
+    - -2.2
+    - 0
+    - 0
+    goal:
+    - 2.2
+    - 0
+    - 0

@@ -1,0 +1,104 @@
+schema_version: 4
+task_id: '15'
+scene:
+  name: multi_level_long_rod_transport
+  bounds:
+  - - -10.0
+    - 10.5
+  - - -5.0
+    - 5.0
+  start:
+  - -9.0
+  - -3.0
+  - 0
+  goal:
+  - 9.0
+  - 2.2
+  - 0
+  payload: long_rod_1500
+  # Deterministic collision-constrained carry IK. Endpoint generators copy
+  # these values into schema-v2 files; simulators use them only as feedback
+  # initialization and never as hidden planning checkpoints.
+  start_arm: [0.04643402, 1.47736019, -0.85645732, -0.60127442, 0.15154103, 0.61906439]
+  goal_arm: [0.04643402, 1.47736019, -0.85645732, -0.60127442, 0.15154103, 0.61906439]
+  checkpoints:
+  - - -7.4
+    - -3.0
+  - - -5.3
+    - -3.0
+  - - -2.4
+    - -3.0
+  - - -2.4
+    - 0.0
+  - - -1.8
+    - 0.0
+  - - 1.0
+    - 0.0
+  - - 3.2
+    - 0.0
+  - - 3.2
+    - 2.2
+  - - 4.4
+    - 2.2
+  - - 7.2
+    - 2.2
+  - - 8.0
+    - 2.2
+  note: Two-level long-rod transport with door, beam, L turn, stairs, rails, hanging
+    obstacles and a payload-only online event.
+  boxes:
+  - name: early_corridor_south
+    center:
+    - -6.3
+    - -4.35
+    - 1.4
+    size:
+    - 5.8
+    - 0.3
+    - 2.8
+  - name: early_corridor_north
+    center:
+    - -6.3
+    - -1.75
+    - 1.4
+    size:
+    - 5.8
+    - 0.3
+    - 2.8
+  - name: upper_platform_outer
+    center:
+    - 2.75
+    - 3.2
+    - 1.9
+    size:
+    - 4.2
+    - 0.24
+    - 2.2
+  - name: upper_platform_inner
+    center:
+    - 2.15
+    - -1.0
+    - 1.9
+    size:
+    - 2.6
+    - 0.24
+    - 2.2
+  columns:
+  - name: l_column_1
+    center:
+    - -3.05
+    - -2.2
+    radius: 0.09
+    height: 2.5
+  - name: l_column_2
+    center:
+    - -1.75
+    - -1.25
+    radius: 0.09
+    height: 2.5
+  - name: platform_corner_column
+    center:
+    - 3.72
+    - 1.58
+    radius: 0.09
+    height: 2.7

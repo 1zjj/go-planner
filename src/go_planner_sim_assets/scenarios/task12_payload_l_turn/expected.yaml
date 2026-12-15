@@ -1,0 +1,7 @@
+schema_version: 1
+task_id: '12'
+required:
+  state_dof: 9
+  continuous_audit: true
+  minimum_environment_clearance_m: 0.015
+formal_online_map: sim_lidar_gt_odom

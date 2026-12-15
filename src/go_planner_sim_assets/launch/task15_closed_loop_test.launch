@@ -1,0 +1,46 @@
+<launch>
+  <!-- Experimental discrete-clearance SIMULATION test, not real hardware.
+       The preview launch is deliberately left unchanged. -->
+  <arg name="difficulty" default="easy"/>
+  <arg name="seed" default="0"/>
+  <arg name="override_start" default="false"/>
+  <arg name="start_x" default="-9.0"/>
+  <arg name="start_y" default="-3.0"/>
+  <arg name="start_yaw" default="0.0"/>
+  <arg name="enable_actuation" default="true"/>
+  <arg name="candidate_hz" default="30.0"/>
+  <arg name="max_speed" default="0.15"/>
+  <arg name="samples" default="512"/>
+  <param name="/mid360_style_sensor/enable_test_obstacles" value="true"/>
+  <include file="$(find go_planner_sim_assets)/launch/task15_sensor_localization.launch">
+    <arg name="difficulty" value="$(arg difficulty)"/>
+    <arg name="seed" value="$(arg seed)"/>
+    <arg name="override_start" value="$(arg override_start)"/>
+    <arg name="start_x" value="$(arg start_x)"/>
+    <arg name="start_y" value="$(arg start_y)"/>
+    <arg name="start_yaw" value="$(arg start_yaw)"/>
+  </include>
+  <node pkg="go_planner_perception" type="go_planner_dynamic_tracker_node"
+        name="go_planner_dynamic_tracker" output="screen"/>
+  <node pkg="go_planner_runtime" type="unverified_candidate_node"
+        name="whole_body_planner_node" output="screen" required="true">
+    <param name="payload_yaml" value="$(find go_local_description)/config/payloads.yaml"/>
+    <param name="payload_name" value="long_rod_1500"/>
+    <param name="publish_clearance_checked" value="true"/>
+    <param name="filter_self_returns_in_map" value="false"/>
+    <param name="candidate_hz" value="$(arg candidate_hz)"/>
+    <param name="samples" value="$(arg samples)"/>
+    <param name="iterations" value="3"/>
+    <param name="max_vx" value="$(arg max_speed)"/>
+    <param name="max_vy" value="0.0"/>
+  </node>
+  <node pkg="go_planner_control" type="safety_shield_node"
+        name="go_planner_safety_shield" output="screen" required="true">
+    <param name="enable_actuation" value="$(arg enable_actuation)"/>
+    <param name="max_speed_m_s" value="$(arg max_speed)"/>
+    <param name="max_reverse_speed_m_s" value="0.30"/>
+    <param name="payload_yaml" value="$(find go_local_description)/config/payloads.yaml"/>
+    <param name="payload_name" value="long_rod_1500"/>
+    <param name="nominal_base_height" value="0.3921332061704855"/>
+  </node>
+</launch>

@@ -1,0 +1,36 @@
+<launch>
+  <arg name="task" default="15"/><arg name="difficulty" default="easy"/>
+  <arg name="seed" default="0"/><arg name="ground_truth_odom" default="/sim/ground_truth/odom"/>
+  <arg name="horizontal_samples" default="560"/><arg name="vertical_samples" default="28"/>
+  <arg name="range_noise_std" default="0.0005"/>
+  <arg name="bridge_propagation_hz" default="100.0"/>
+
+  <node pkg="go_planner_sim_assets" type="mid360_sim.py" name="mid360_style_sensor" output="screen">
+    <param name="task" value="$(arg task)"/><param name="difficulty" value="$(arg difficulty)"/>
+    <param name="seed" value="$(arg seed)"/>
+    <param name="horizontal_samples" value="$(arg horizontal_samples)"/>
+    <param name="vertical_samples" value="$(arg vertical_samples)"/>
+    <param name="range_noise_std" value="$(arg range_noise_std)"/>
+    <remap from="/sim/ground_truth/odom" to="$(arg ground_truth_odom)"/>
+  </node>
+
+  <rosparam command="load" file="$(find go_planner_sim_assets)/config/task15_fastlio_mid360.yaml"/>
+  <param name="feature_extract_enable" value="false"/>
+  <param name="point_filter_num" value="2"/><param name="max_iteration" value="3"/>
+  <param name="filter_size_surf" value="0.05"/><param name="filter_size_map" value="0.10"/>
+  <param name="cube_side_length" value="1000"/><param name="runtime_pos_log_enable" value="false"/>
+  <node pkg="fast_lio" type="fastlio_mapping" name="fastlio_mapping" output="screen" required="true">
+    <remap from="/Odometry" to="/fastlio/odometry"/>
+    <remap from="/cloud_registered" to="/fastlio/cloud_registered"/>
+  </node>
+  <node pkg="go_planner_sim_assets" type="fastlio_world_bridge.py" name="fastlio_world_bridge" output="screen">
+    <param name="use_initial_truth_alignment" value="false"/>
+    <param name="inertial_vertical_correction" value="false"/>
+    <param name="imu_topic" value="/livox/imu"/>
+    <param name="propagation_hz" value="$(arg bridge_propagation_hz)"/>
+    <param name="maximum_propagation_s" value="0.15"/>
+    <param name="cloud_pose_tolerance_s" value="0.005"/>
+    <rosparam param="fastlio_body_to_base_xyz">[0.0, 0.0, 0.0]</rosparam>
+    <rosparam param="fastlio_body_to_base_rpy">[0.0, 0.0, 0.0]</rosparam>
+  </node>
+</launch>

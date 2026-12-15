@@ -1,0 +1,23 @@
+<launch>
+  <arg name="difficulty" default="easy"/>
+  <arg name="seed" default="0"/>
+  <include file="$(find go_planner_sim_assets)/launch/task15_sensor_localization.launch">
+    <arg name="difficulty" value="$(arg difficulty)"/>
+    <arg name="seed" value="$(arg seed)"/>
+  </include>
+
+  <node pkg="go_planner_perception" type="go_planner_dynamic_tracker_node"
+        name="go_planner_dynamic_tracker" output="screen"/>
+
+  <!-- This preview node publishes only /planning/candidates/unverified.
+       It intentionally has no connection to /cmd_vel or the plant. -->
+  <node pkg="go_planner_runtime" type="unverified_candidate_node"
+        name="unverified_candidate_node" output="screen" required="true">
+    <param name="payload_yaml" value="$(find go_local_description)/config/payloads.yaml"/>
+    <param name="payload_name" value="long_rod_1500"/>
+    <param name="filter_self_returns_in_map" value="false"/>
+    <param name="candidate_hz" value="2.0"/>
+    <param name="samples" value="512"/>
+    <param name="iterations" value="3"/>
+  </node>
+</launch>

@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.0.2)
+project(go_local_description)
+find_package(catkin REQUIRED)
+catkin_python_setup()
+catkin_package()
+install(DIRECTORY config models DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})

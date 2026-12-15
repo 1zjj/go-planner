@@ -1,0 +1,49 @@
+schema_version: 4
+task_id: '14'
+scene:
+  name: slope_overhang
+  bounds:
+  - - -3.2
+    - 3.2
+  - - -2.2
+    - 2.2
+  start:
+  - -2.3
+  - 0
+  - 0
+  goal:
+  - 2.3
+  - 0
+  - 0
+  payload: t_shape
+  checkpoints:
+  - - 0
+    - 0
+  boxes:
+  - name: slope_side_left
+    center:
+    - 0
+    - 1.45
+    - 1.3
+    size:
+    - 6.4
+    - 0.42
+    - 2.6
+  - name: slope_side_right
+    center:
+    - 0
+    - -1.45
+    - 1.3
+    size:
+    - 6.4
+    - 0.42
+    - 2.6
+  - name: slope_payload_bar
+    center:
+    - 0
+    - 0.55
+    - 0.36
+    size:
+    - 0.38
+    - 0.24
+    - 0.3

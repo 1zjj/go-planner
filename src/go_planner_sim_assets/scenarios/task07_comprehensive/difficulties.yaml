@@ -1,0 +1,99 @@
+schema_version: 4
+task_id: '07'
+variants:
+  easy:
+    gates:
+    - x: -4
+      y: 0
+      w: 1.1
+    - x: 1.5
+      y: 1.2
+      w: 1.25
+    beams:
+    - x: -1.5
+      y: 0
+      depth: 0.6
+      width: 12.0
+      h: 1.12
+    forest:
+      count: 8
+      region:
+      - - 2.4
+        - 5.3
+      - - -4.5
+        - 4.5
+    event:
+      name: inserted_obstacle
+      center:
+      - 4.0
+      - 0.0
+      - 0.8
+      size:
+      - 0.35
+      - 0.45
+      - 1.6
+      progress: 0.75
+  normal:
+    gates:
+    - x: -4
+      y: 0
+      w: 0.95
+    - x: 1.5
+      y: 1.2
+      w: 1.1
+    beams:
+    - x: -1.5
+      y: 0
+      depth: 0.6
+      width: 12.0
+      h: 1.0
+    forest:
+      count: 12
+      region:
+      - - 2.4
+        - 5.3
+      - - -4.5
+        - 4.5
+    event:
+      name: inserted_obstacle
+      center:
+      - 4.0
+      - 0.0
+      - 0.8
+      size:
+      - 0.4
+      - 0.5
+      - 1.6
+      progress: 0.75
+  hard:
+    gates:
+    - x: -4
+      y: 0
+      w: 0.84
+    - x: 1.5
+      y: 1.2
+      w: 0.96
+    beams:
+    - x: -1.5
+      y: 0
+      depth: 0.6
+      width: 12.0
+      h: 0.9
+    forest:
+      count: 20
+      region:
+      - - 2.4
+        - 5.3
+      - - -4.5
+        - 4.5
+    event:
+      name: inserted_obstacle
+      center:
+      - 4.0
+      - 0.0
+      - 0.8
+      size:
+      - 0.55
+      - 0.7
+      - 1.6
+      progress: 0.75

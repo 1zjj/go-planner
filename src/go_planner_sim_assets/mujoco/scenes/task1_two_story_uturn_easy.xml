@@ -1,0 +1,430 @@
+<mujoco model="task1_two_story_uturn_easy">
+  <compiler angle="radian" meshdir="../robots" autolimits="true" />
+  <include file="../robots/go2w_piper_rod.xml" />
+
+  <statistic center="10.0 4.2 1.8" extent="18.0" />
+
+  <visual>
+    <quality shadowsize="4096" offsamples="4" />
+    <headlight diffuse="0.24 0.24 0.25" ambient="0.22 0.22 0.24" specular="0.08 0.08 0.08" />
+    <rgba haze="0.82 0.87 0.92 1" />
+    <global azimuth="-125" elevation="-35" offwidth="1600" offheight="1000" />
+    <map znear="0.05" zfar="90.0" fogstart="45.0" fogend="90.0" />
+  </visual>
+
+  <asset>
+    <!-- Soft bright architectural daylight skybox (100% opaque scene, zero glass) -->
+    <texture type="skybox" builtin="gradient" rgb1="0.84 0.90 0.96" rgb2="0.45 0.54 0.64"
+             width="512" height="3072" />
+
+    <!-- 1F light gray ceramic tile -->
+    <texture name="tex_tile_1f" type="2d" builtin="checker" mark="edge"
+             rgb1="0.82 0.83 0.84" rgb2="0.77 0.78 0.80" markrgb="0.65 0.66 0.68"
+             width="256" height="256" />
+    <material name="mat_tile_1f" texture="tex_tile_1f" texuniform="true" texrepeat="1.25 1.25"
+              specular="0.18" shininess="0.25" reflectance="0.06" />
+
+    <!-- Stairwell gray-white terrazzo -->
+    <texture name="tex_terrazzo" type="2d" builtin="flat" mark="random"
+             rgb1="0.78 0.79 0.78" markrgb="0.55 0.56 0.58" random="0.08"
+             width="256" height="256" />
+    <material name="mat_terrazzo" texture="tex_terrazzo" texuniform="true" texrepeat="2 2"
+              specular="0.12" shininess="0.18" reflectance="0.03" />
+
+    <!-- 2F light oak wood flooring -->
+    <texture name="tex_wood_floor_2f" type="2d" builtin="gradient" mark="edge"
+             rgb1="0.82 0.69 0.51" rgb2="0.76 0.62 0.44" markrgb="0.62 0.49 0.33"
+             width="256" height="256" />
+    <material name="mat_wood_floor_2f" texture="tex_wood_floor_2f" texuniform="true" texrepeat="1.5 4.0"
+              specular="0.15" shininess="0.22" reflectance="0.05" />
+
+    <!-- Yellow-black construction hazard barrier -->
+    <texture name="tex_hazard" type="2d" builtin="checker"
+             rgb1="0.93 0.74 0.08" rgb2="0.14 0.14 0.15"
+             width="128" height="128" />
+    <material name="mat_hazard_stripe" texture="tex_hazard" texuniform="true" texrepeat="3 1"
+              specular="0.15" shininess="0.20" />
+
+    <!-- Architectural solid opaque materials (alpha = 1.0 everywhere) -->
+    <material name="mat_wall_white"     rgba="0.93 0.93 0.91 1" specular="0.06" shininess="0.10" />
+    <material name="mat_concrete"       rgba="0.66 0.67 0.68 1" specular="0.08" shininess="0.12" />
+    <material name="mat_red_door"       rgba="0.72 0.14 0.12 1" specular="0.28" shininess="0.40" />
+    <material name="mat_red_pipe"       rgba="0.80 0.12 0.10 1" specular="0.35" shininess="0.50" />
+    <material name="mat_stainless"      rgba="0.78 0.81 0.84 1" specular="0.65" shininess="0.80" reflectance="0.10" />
+    <material name="mat_stainless_dark" rgba="0.38 0.40 0.44 1" specular="0.50" shininess="0.65" />
+    <material name="mat_galvanized"     rgba="0.68 0.71 0.74 1" specular="0.45" shininess="0.55" />
+    <material name="mat_metal_dark"     rgba="0.24 0.26 0.29 1" specular="0.40" shininess="0.55" />
+    <material name="mat_metal_gray"     rgba="0.46 0.50 0.54 1" specular="0.35" shininess="0.45" />
+    <material name="mat_metal_blue"     rgba="0.18 0.36 0.58 1" specular="0.35" shininess="0.45" />
+    <material name="mat_wood_oak"       rgba="0.68 0.49 0.30 1" specular="0.12" shininess="0.18" />
+    <material name="mat_wood_dark"      rgba="0.44 0.29 0.17 1" specular="0.12" shininess="0.18" />
+    <material name="mat_wood_pallet"    rgba="0.75 0.60 0.39 1" specular="0.08" shininess="0.12" />
+    <material name="mat_wood_unload"    rgba="0.58 0.41 0.22 1" specular="0.10" shininess="0.15" />
+    <material name="mat_cardboard"      rgba="0.70 0.56 0.38 1" specular="0.05" shininess="0.08" />
+    <material name="mat_felt_dark"      rgba="0.28 0.30 0.33 1" specular="0.04" shininess="0.06" />
+    <material name="mat_antislip"       rgba="0.20 0.21 0.23 1" specular="0.05" shininess="0.08" />
+    <material name="mat_rubber_ramp"    rgba="0.18 0.18 0.19 1" specular="0.06" shininess="0.10" />
+    <material name="mat_safety_yellow"  rgba="0.94 0.76 0.10 1" specular="0.20" shininess="0.25" />
+    <material name="mat_tv_body"        rgba="0.12 0.13 0.15 1" specular="0.30" shininess="0.45" />
+    <material name="mat_tv_screen"      rgba="0.22 0.38 0.56 1" specular="0.40" shininess="0.60" />
+    <material name="mat_whiteboard"     rgba="0.96 0.97 0.98 1" specular="0.25" shininess="0.40" />
+    <material name="mat_terracotta"     rgba="0.68 0.34 0.21 1" specular="0.10" shininess="0.15" />
+    <material name="mat_foliage"        rgba="0.20 0.46 0.22 1" specular="0.06" shininess="0.10" />
+    <material name="mat_lightbox"       rgba="0.97 0.94 0.82 1" emission="0.35" specular="0.15" shininess="0.20" />
+    <material name="mat_printer_gray"   rgba="0.82 0.83 0.85 1" specular="0.20" shininess="0.30" />
+  </asset>
+
+  <worldbody>
+    <!-- Soft overhead directional key light + balanced indoor ceiling fill lights -->
+    <light name="sun_key"   pos="8.0 3.0 24.0" dir="0.14 0.10 -1.0" directional="true"
+           diffuse="0.46 0.45 0.43" specular="0.12 0.12 0.12" castshadow="true" />
+    <light name="light_1f_w" pos="4.0 0.0 5.5"  dir="0 0 -1" directional="false"
+           diffuse="0.20 0.20 0.19" specular="0.04 0.04 0.04" attenuation="0.02 0.02 0.004" castshadow="false" />
+    <light name="light_1f_e" pos="12.5 0.5 5.5" dir="0 0 -1" directional="false"
+           diffuse="0.20 0.20 0.19" specular="0.04 0.04 0.04" attenuation="0.02 0.02 0.004" castshadow="false" />
+    <light name="light_stair" pos="28.55 3.6 8.0" dir="0 0 -1" directional="false"
+           diffuse="0.24 0.23 0.22" specular="0.05 0.05 0.05" attenuation="0.02 0.02 0.004" castshadow="false" />
+    <light name="light_2f_e" pos="12.0 8.5 8.0" dir="0 0 -1" directional="false"
+           diffuse="0.22 0.21 0.20" specular="0.04 0.04 0.04" attenuation="0.02 0.02 0.004" castshadow="false" />
+    <light name="light_2f_w" pos="4.0 8.5 8.0"  dir="0 0 -1" directional="false"
+           diffuse="0.22 0.21 0.20" specular="0.04 0.04 0.04" attenuation="0.02 0.02 0.004" castshadow="false" />
+
+    <!-- Named preview cameras for automated EGL verification -->
+    <camera name="cam_overview"  pos="14.00000 -17.50000 26.00000" xyaxes="1.00000 -0.00000 0.00000 0.00000 0.74062 0.67193" fovy="52" />
+    <camera name="cam_stairwell" pos="20.50000 -3.50000 9.50000"    xyaxes="0.71868 -0.69534 0.00000 0.41934 0.43341 0.79769"    fovy="48" />
+    <camera name="cam_2f_office" pos="23.50000 21.00000 13.00000"       xyaxes="-0.66732 0.74477 0.00000 -0.38680 -0.34657 0.85456"       fovy="52" />
+
+    <!-- 1F ground plane (z = 0.0 m) -->
+    <geom name="floor_1f_plane" type="plane" pos="14.0 5.0 0.0" size="40.0 40.0 0.05"
+          material="mat_tile_1f" friction="0.95 0.005 0.0001" condim="3" group="1" />
+
+    <geom name="stair_mid_landing" type="box" pos="28.55000 4.24000 0.60000" size="1.65000 2.47000 0.60000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="floor_2f_deck" type="box" pos="11.35000 9.73500 1.20000" size="11.35000 5.01500 1.20000" material="mat_wood_floor_2f" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_flight1_step_0" type="box" pos="22.84000 2.71000 0.04000" size="0.14000 0.94000 0.04000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_step_1" type="box" pos="23.12000 2.71000 0.08000" size="0.14000 0.94000 0.08000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_step_2" type="box" pos="23.40000 2.71000 0.12000" size="0.14000 0.94000 0.12000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_step_3" type="box" pos="23.68000 2.71000 0.16000" size="0.14000 0.94000 0.16000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_step_4" type="box" pos="23.96000 2.71000 0.20000" size="0.14000 0.94000 0.20000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_step_5" type="box" pos="24.24000 2.71000 0.24000" size="0.14000 0.94000 0.24000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_step_6" type="box" pos="24.52000 2.71000 0.28000" size="0.14000 0.94000 0.28000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_step_7" type="box" pos="24.80000 2.71000 0.32000" size="0.14000 0.94000 0.32000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_step_8" type="box" pos="25.08000 2.71000 0.36000" size="0.14000 0.94000 0.36000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_step_9" type="box" pos="25.36000 2.71000 0.40000" size="0.14000 0.94000 0.40000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_step_10" type="box" pos="25.64000 2.71000 0.44000" size="0.14000 0.94000 0.44000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_step_11" type="box" pos="25.92000 2.71000 0.48000" size="0.14000 0.94000 0.48000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_step_12" type="box" pos="26.20000 2.71000 0.52000" size="0.14000 0.94000 0.52000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_step_13" type="box" pos="26.48000 2.71000 0.56000" size="0.14000 0.94000 0.56000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_step_14" type="box" pos="26.76000 2.71000 0.60000" size="0.14000 0.94000 0.60000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_0" type="box" pos="26.76000 5.77000 0.64000" size="0.14000 0.94000 0.64000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_1" type="box" pos="26.48000 5.77000 0.68000" size="0.14000 0.94000 0.68000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_2" type="box" pos="26.20000 5.77000 0.72000" size="0.14000 0.94000 0.72000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_3" type="box" pos="25.92000 5.77000 0.76000" size="0.14000 0.94000 0.76000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_4" type="box" pos="25.64000 5.77000 0.80000" size="0.14000 0.94000 0.80000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_5" type="box" pos="25.36000 5.77000 0.84000" size="0.14000 0.94000 0.84000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_6" type="box" pos="25.08000 5.77000 0.88000" size="0.14000 0.94000 0.88000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_7" type="box" pos="24.80000 5.77000 0.92000" size="0.14000 0.94000 0.92000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_8" type="box" pos="24.52000 5.77000 0.96000" size="0.14000 0.94000 0.96000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_9" type="box" pos="24.24000 5.77000 1.00000" size="0.14000 0.94000 1.00000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_10" type="box" pos="23.96000 5.77000 1.04000" size="0.14000 0.94000 1.04000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_11" type="box" pos="23.68000 5.77000 1.08000" size="0.14000 0.94000 1.08000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_12" type="box" pos="23.40000 5.77000 1.12000" size="0.14000 0.94000 1.12000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_13" type="box" pos="23.12000 5.77000 1.16000" size="0.14000 0.94000 1.16000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight2_step_14" type="box" pos="22.84000 5.77000 1.20000" size="0.14000 0.94000 1.20000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_terrazzo" contype="1" conaffinity="1" group="1" friction="1.05 0.005 0.0001" />
+    <geom name="stair_flight1_nos_0" type="box" pos="22.73000 2.71000 0.08200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight1_nos_1" type="box" pos="23.01000 2.71000 0.16200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight1_nos_2" type="box" pos="23.29000 2.71000 0.24200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight1_nos_3" type="box" pos="23.57000 2.71000 0.32200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight1_nos_4" type="box" pos="23.85000 2.71000 0.40200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight1_nos_5" type="box" pos="24.13000 2.71000 0.48200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight1_nos_6" type="box" pos="24.41000 2.71000 0.56200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight1_nos_7" type="box" pos="24.69000 2.71000 0.64200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight1_nos_8" type="box" pos="24.97000 2.71000 0.72200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight1_nos_9" type="box" pos="25.25000 2.71000 0.80200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight1_nos_10" type="box" pos="25.53000 2.71000 0.88200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight1_nos_11" type="box" pos="25.81000 2.71000 0.96200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight1_nos_12" type="box" pos="26.09000 2.71000 1.04200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight1_nos_13" type="box" pos="26.37000 2.71000 1.12200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight1_nos_14" type="box" pos="26.65000 2.71000 1.20200" size="0.02000 0.92000 0.00200" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_0" type="box" pos="26.87000 5.77000 1.28200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_1" type="box" pos="26.59000 5.77000 1.36200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_2" type="box" pos="26.31000 5.77000 1.44200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_3" type="box" pos="26.03000 5.77000 1.52200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_4" type="box" pos="25.75000 5.77000 1.60200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_5" type="box" pos="25.47000 5.77000 1.68200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_6" type="box" pos="25.19000 5.77000 1.76200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_7" type="box" pos="24.91000 5.77000 1.84200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_8" type="box" pos="24.63000 5.77000 1.92200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_9" type="box" pos="24.35000 5.77000 2.00200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_10" type="box" pos="24.07000 5.77000 2.08200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_11" type="box" pos="23.79000 5.77000 2.16200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_12" type="box" pos="23.51000 5.77000 2.24200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_13" type="box" pos="23.23000 5.77000 2.32200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="stair_flight2_nos_14" type="box" pos="22.95000 5.77000 2.40200" size="0.02000 0.92000 0.00200" quat="0.00000 0.00000 0.00000 1.00000" material="mat_antislip" contype="0" conaffinity="0" group="2" />
+    <geom name="wall_1f_west" type="box" pos="-0.10000 0.00000 1.40000" size="0.10000 4.92000 1.40000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="wall_1f_south" type="box" pos="11.45000 -4.82000 1.40000" size="11.45000 0.10000 1.40000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="wall_divider_1f_2f" type="box" pos="11.35000 4.72000 2.60000" size="11.35000 0.10000 2.60000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="wall_1f_east_south" type="box" pos="22.80000 -1.47500 1.40000" size="0.10000 3.24500 1.40000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="wall_1f_east_north" type="box" pos="22.80000 4.18500 1.40000" size="0.10000 0.53500 1.40000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="wall_2f_west" type="box" pos="-0.10000 9.83500 3.80000" size="0.10000 5.11500 1.40000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="wall_2f_north" type="box" pos="11.45000 14.85000 3.80000" size="11.45000 0.10000 1.40000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="wall_2f_east_north" type="box" pos="22.80000 10.73000 3.80000" size="0.10000 4.02000 1.40000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_wall_south" type="box" pos="26.55000 1.67000 1.60000" size="3.85000 0.10000 1.60000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_wall_east" type="box" pos="30.30000 4.24000 2.60000" size="0.10000 2.67000 2.60000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_wall_north" type="box" pos="26.55000 6.81000 2.60000" size="3.85000 0.10000 2.60000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s1_zbend_south_entry" type="box" pos="3.88500 -2.70000 1.10000" size="1.08500 2.02000 1.10000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s1_zbend_north_entry" type="box" pos="3.12500 2.65000 1.10000" size="0.32500 1.97000 1.10000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s1_zbend_east_turn1" type="box" pos="4.89000 0.09500 1.10000" size="0.08000 0.77500 1.10000" material="mat_hazard_stripe" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s1_zbend_north_cap" type="box" pos="4.42500 3.42500 1.10000" size="0.97500 1.19500 1.10000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s1_zbend_south_exit" type="box" pos="5.18500 0.77500 1.10000" size="0.21500 0.09500 1.10000" material="mat_hazard_stripe" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s2_flank_south" type="box" pos="8.20000 -2.30000 1.40000" size="0.15000 2.42000 1.40000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s2_flank_north" type="box" pos="8.20000 3.66000 1.40000" size="0.15000 0.96000 1.40000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s2_crossbeam_pier_s" type="box" pos="8.19000 0.21000 0.62500" size="0.19000 0.09000 0.62500" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s2_crossbeam_pier_n" type="box" pos="8.19000 2.61000 0.62500" size="0.19000 0.09000 0.62500" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s2_crossbeam_bar" type="box" pos="8.19000 1.41000 1.09500" size="0.19000 1.11000 0.11500" material="mat_galvanized" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s2_crossbeam_hanger_s" type="box" pos="8.19000 0.68500 2.00500" size="0.04000 0.03500 0.79500" material="mat_stainless_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s2_crossbeam_hanger_n" type="box" pos="8.19000 2.13500 2.00500" size="0.04000 0.03500 0.79500" material="mat_stainless_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s2_pedestal_w" type="box" pos="7.07500 0.56000 0.35000" size="0.22500 0.24000 0.35000" material="mat_terracotta" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s2_pedestal_e" type="box" pos="9.37500 2.12000 0.35000" size="0.22500 0.24000 0.35000" material="mat_terracotta" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_wall_south" type="box" pos="12.40000 -2.65500 1.20000" size="1.30000 2.06500 1.20000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_wall_north" type="box" pos="12.40000 3.27000 1.20000" size="1.30000 1.35000 1.20000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_wall_east_n" type="box" pos="13.79000 2.63000 1.20000" size="0.09000 1.99000 1.20000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_connector_s" type="box" pos="14.50000 -2.83500 1.10000" size="0.80000 1.88500 1.10000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_connector_n" type="box" pos="14.59000 2.78500 1.10000" size="0.71000 1.83500 1.10000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_workbench_top" type="box" pos="11.90500 0.12000 0.72000" size="0.70500 0.71000 0.03000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_workbench_apron_w" type="box" pos="11.27000 0.12000 0.62500" size="0.03000 0.67000 0.06500" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_workbench_apron_e" type="box" pos="12.54000 0.12000 0.62500" size="0.03000 0.67000 0.06500" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_workbench_apron_s" type="box" pos="11.90500 -0.52000 0.62500" size="0.60500 0.03000 0.06500" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_workbench_apron_n" type="box" pos="11.90500 0.76000 0.62500" size="0.60500 0.03000 0.06500" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_workbench_leg_sw" type="box" pos="11.28000 -0.51000 0.28000" size="0.04000 0.04000 0.28000" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_workbench_leg_se" type="box" pos="12.53000 -0.51000 0.28000" size="0.04000 0.04000 0.28000" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_workbench_leg_nw" type="box" pos="11.28000 0.75000 0.28000" size="0.04000 0.04000 0.28000" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_workbench_leg_ne" type="box" pos="12.53000 0.75000 0.28000" size="0.04000 0.04000 0.28000" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_workbench_brace_s" type="box" pos="11.90500 -0.51000 0.17000" size="0.58500 0.03000 0.03000" material="mat_metal_gray" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_workbench_brace_n" type="box" pos="11.90500 0.75000 0.17000" size="0.58500 0.03000 0.03000" material="mat_metal_gray" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_workbench_brace_w" type="box" pos="11.28000 0.12000 0.17000" size="0.03000 0.59000 0.03000" material="mat_metal_gray" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_workbench_brace_e" type="box" pos="12.53000 0.12000 0.17000" size="0.03000 0.59000 0.03000" material="mat_metal_gray" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_ceil_beam_0" type="box" pos="11.23000 0.66500 1.66000" size="0.11000 1.25500 0.09000" material="mat_galvanized" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_ceil_beam_1" type="box" pos="11.82000 0.66500 1.66000" size="0.11000 1.25500 0.09000" material="mat_galvanized" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_ceil_beam_2" type="box" pos="12.41000 0.66500 1.66000" size="0.11000 1.25500 0.09000" material="mat_galvanized" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_ceil_beam_3" type="box" pos="13.00000 0.66500 1.66000" size="0.11000 1.25500 0.09000" material="mat_galvanized" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_ceil_beam_4" type="box" pos="13.59000 0.66500 1.66000" size="0.11000 1.25500 0.09000" material="mat_galvanized" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_ceil_tie_s" type="box" pos="12.41000 -0.51000 1.81000" size="1.29000 0.08000 0.06000" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s3_ceil_tie_n" type="box" pos="12.41000 1.84000 1.81000" size="1.29000 0.08000 0.06000" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_sbend_south_entry" type="box" pos="16.40000 -2.69000 1.10000" size="1.10000 2.03000 1.10000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_sbend_north_entry" type="box" pos="15.66000 2.64000 1.10000" size="0.36000 1.98000 1.10000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_sbend_east_turn1" type="box" pos="17.42000 0.69500 1.10000" size="0.08000 1.35500 1.10000" material="mat_hazard_stripe" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_sbend_north_cap" type="box" pos="17.56000 3.99500 1.10000" size="1.54000 0.62500 1.10000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_sbend_south_exit" type="box" pos="18.30000 1.97000 1.10000" size="0.80000 0.08000 1.10000" material="mat_hazard_stripe" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_flatbed_cart_deck" type="box" pos="18.32500 -1.57500 0.14000" size="0.52500 0.37500 0.14000" material="mat_metal_blue" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_flatbed_cart_cargo" type="box" pos="18.25000 -1.58000 0.45000" size="0.35000 0.30000 0.17000" material="mat_cardboard" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_flatbed_cart_handle" type="box" pos="18.81000 -1.57500 0.56500" size="0.04000 0.37500 0.28500" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_pallet_base" type="box" pos="18.45000 0.60000 0.07000" size="0.60000 0.55000 0.07000" material="mat_wood_pallet" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_pallet_crate_a" type="box" pos="18.23000 0.57500 0.42000" size="0.32000 0.47500 0.28000" material="mat_cardboard" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_pallet_crate_b" type="box" pos="18.79000 0.55000 0.35000" size="0.22000 0.40000 0.21000" material="mat_wood_pallet" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s5_wall_south" type="box" pos="20.75000 -1.46000 1.40000" size="0.11000 3.26000 1.40000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s5_wall_north" type="box" pos="20.75000 4.12000 1.40000" size="0.11000 0.50000 1.40000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s5_jamb_south" type="box" pos="20.75000 1.84000 1.40000" size="0.15000 0.04000 1.40000" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s5_jamb_north" type="box" pos="20.75000 3.58000 1.40000" size="0.15000 0.04000 1.40000" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s5_lintel_trim" type="box" pos="20.75000 2.71000 1.13000" size="0.15000 0.83000 0.05000" material="mat_hazard_stripe" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_s5_lintel_header" type="box" pos="20.75000 2.71000 1.99000" size="0.15000 0.83000 0.81000" material="mat_red_door" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f1_whiteboard_panel" type="box" pos="22.05000 0.95000 0.82000" size="0.03000 0.56000 0.83000" quat="0.99315 0.00673 -0.08963 0.07463" material="mat_whiteboard" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_toprail" type="box" pos="24.82500 3.62000 1.55000" size="2.18001 0.02500 0.02500" quat="0.99011 0.00000 -0.14028 0.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_midrail" type="box" pos="24.82500 3.62000 1.07500" size="2.16001 0.01600 0.01600" quat="0.99011 0.00000 -0.14028 0.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_curb" type="box" pos="24.82500 3.62000 0.66000" size="2.16001 0.02500 0.06000" quat="0.99011 0.00000 -0.14028 0.00000" material="mat_stainless_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_post_0" type="box" pos="22.75000 3.62000 0.47500" size="0.02500 0.02500 0.47500" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_post_1" type="box" pos="23.21111 3.62000 0.60833" size="0.02500 0.02500 0.47500" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_post_2" type="box" pos="23.67222 3.62000 0.74167" size="0.02500 0.02500 0.47500" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_post_3" type="box" pos="24.13333 3.62000 0.87500" size="0.02500 0.02500 0.47500" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_post_4" type="box" pos="24.59444 3.62000 1.00833" size="0.02500 0.02500 0.47500" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_post_5" type="box" pos="25.05556 3.62000 1.14167" size="0.02500 0.02500 0.47500" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_post_6" type="box" pos="25.51667 3.62000 1.27500" size="0.02500 0.02500 0.47500" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_post_7" type="box" pos="25.97778 3.62000 1.40833" size="0.02500 0.02500 0.47500" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_post_8" type="box" pos="26.43889 3.62000 1.54167" size="0.02500 0.02500 0.47500" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_post_9" type="box" pos="26.90000 3.62000 1.67500" size="0.02500 0.02500 0.47500" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_1" type="box" pos="22.91600 3.62000 0.52300" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_2" type="box" pos="23.08200 3.62000 0.57100" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_3" type="box" pos="23.24800 3.62000 0.61900" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_4" type="box" pos="23.41400 3.62000 0.66700" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_5" type="box" pos="23.58000 3.62000 0.71500" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_6" type="box" pos="23.74600 3.62000 0.76300" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_7" type="box" pos="23.91200 3.62000 0.81100" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_8" type="box" pos="24.07800 3.62000 0.85900" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_9" type="box" pos="24.24400 3.62000 0.90700" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_10" type="box" pos="24.41000 3.62000 0.95500" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_11" type="box" pos="24.57600 3.62000 1.00300" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_12" type="box" pos="24.74200 3.62000 1.05100" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_13" type="box" pos="24.90800 3.62000 1.09900" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_14" type="box" pos="25.07400 3.62000 1.14700" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_15" type="box" pos="25.24000 3.62000 1.19500" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_16" type="box" pos="25.40600 3.62000 1.24300" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_17" type="box" pos="25.57200 3.62000 1.29100" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_18" type="box" pos="25.73800 3.62000 1.33900" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_19" type="box" pos="25.90400 3.62000 1.38700" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_20" type="box" pos="26.07000 3.62000 1.43500" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_21" type="box" pos="26.23600 3.62000 1.48300" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_22" type="box" pos="26.40200 3.62000 1.53100" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_23" type="box" pos="26.56800 3.62000 1.57900" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_rail_rod_24" type="box" pos="26.73400 3.62000 1.62700" size="0.01500 0.01500 0.45000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_well_turn_rail_toprail" type="box" pos="26.90000 4.24000 2.15000" size="0.64000 0.02500 0.02500" quat="0.70711 0.00000 0.00000 0.70711" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_well_turn_rail_midrail" type="box" pos="26.90000 4.24000 1.67500" size="0.62000 0.01600 0.01600" quat="0.70711 0.00000 0.00000 0.70711" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_well_turn_rail_curb" type="box" pos="26.90000 4.24000 1.26000" size="0.62000 0.02500 0.06000" quat="0.70711 0.00000 0.00000 0.70711" material="mat_stainless_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_well_turn_rail_post_0" type="box" pos="26.90000 3.62000 1.67500" size="0.02500 0.02500 0.47500" quat="0.70711 0.00000 0.00000 0.70711" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_well_turn_rail_post_1" type="box" pos="26.90000 4.03333 1.67500" size="0.02500 0.02500 0.47500" quat="0.70711 0.00000 0.00000 0.70711" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_well_turn_rail_post_2" type="box" pos="26.90000 4.44667 1.67500" size="0.02500 0.02500 0.47500" quat="0.70711 0.00000 0.00000 0.70711" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_well_turn_rail_post_3" type="box" pos="26.90000 4.86000 1.67500" size="0.02500 0.02500 0.47500" quat="0.70711 0.00000 0.00000 0.70711" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_well_turn_rail_rod_1" type="box" pos="26.90000 3.79714 1.67500" size="0.01500 0.01500 0.45000" quat="0.70711 0.00000 0.00000 0.70711" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_well_turn_rail_rod_2" type="box" pos="26.90000 3.97429 1.67500" size="0.01500 0.01500 0.45000" quat="0.70711 0.00000 0.00000 0.70711" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_well_turn_rail_rod_3" type="box" pos="26.90000 4.15143 1.67500" size="0.01500 0.01500 0.45000" quat="0.70711 0.00000 0.00000 0.70711" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_well_turn_rail_rod_4" type="box" pos="26.90000 4.32857 1.67500" size="0.01500 0.01500 0.45000" quat="0.70711 0.00000 0.00000 0.70711" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_well_turn_rail_rod_5" type="box" pos="26.90000 4.50571 1.67500" size="0.01500 0.01500 0.45000" quat="0.70711 0.00000 0.00000 0.70711" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_well_turn_rail_rod_6" type="box" pos="26.90000 4.68286 1.67500" size="0.01500 0.01500 0.45000" quat="0.70711 0.00000 0.00000 0.70711" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_toprail" type="box" pos="24.82500 4.86000 2.75000" size="2.18001 0.02500 0.02500" quat="0.00000 0.14028 -0.00000 0.99011" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_midrail" type="box" pos="24.82500 4.86000 2.27500" size="2.16001 0.01600 0.01600" quat="0.00000 0.14028 -0.00000 0.99011" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_curb" type="box" pos="24.82500 4.86000 1.86000" size="2.16001 0.02500 0.06000" quat="0.00000 0.14028 -0.00000 0.99011" material="mat_stainless_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_post_0" type="box" pos="26.90000 4.86000 1.67500" size="0.02500 0.02500 0.47500" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_post_1" type="box" pos="26.43889 4.86000 1.80833" size="0.02500 0.02500 0.47500" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_post_2" type="box" pos="25.97778 4.86000 1.94167" size="0.02500 0.02500 0.47500" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_post_3" type="box" pos="25.51667 4.86000 2.07500" size="0.02500 0.02500 0.47500" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_post_4" type="box" pos="25.05556 4.86000 2.20833" size="0.02500 0.02500 0.47500" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_post_5" type="box" pos="24.59444 4.86000 2.34167" size="0.02500 0.02500 0.47500" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_post_6" type="box" pos="24.13333 4.86000 2.47500" size="0.02500 0.02500 0.47500" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_post_7" type="box" pos="23.67222 4.86000 2.60833" size="0.02500 0.02500 0.47500" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_post_8" type="box" pos="23.21111 4.86000 2.74167" size="0.02500 0.02500 0.47500" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_post_9" type="box" pos="22.75000 4.86000 2.87500" size="0.02500 0.02500 0.47500" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_1" type="box" pos="26.73400 4.86000 1.72300" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_2" type="box" pos="26.56800 4.86000 1.77100" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_3" type="box" pos="26.40200 4.86000 1.81900" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_4" type="box" pos="26.23600 4.86000 1.86700" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_5" type="box" pos="26.07000 4.86000 1.91500" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_6" type="box" pos="25.90400 4.86000 1.96300" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_7" type="box" pos="25.73800 4.86000 2.01100" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_8" type="box" pos="25.57200 4.86000 2.05900" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_9" type="box" pos="25.40600 4.86000 2.10700" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_10" type="box" pos="25.24000 4.86000 2.15500" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_11" type="box" pos="25.07400 4.86000 2.20300" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_12" type="box" pos="24.90800 4.86000 2.25100" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_13" type="box" pos="24.74200 4.86000 2.29900" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_14" type="box" pos="24.57600 4.86000 2.34700" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_15" type="box" pos="24.41000 4.86000 2.39500" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_16" type="box" pos="24.24400 4.86000 2.44300" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_17" type="box" pos="24.07800 4.86000 2.49100" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_18" type="box" pos="23.91200 4.86000 2.53900" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_19" type="box" pos="23.74600 4.86000 2.58700" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_20" type="box" pos="23.58000 4.86000 2.63500" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_21" type="box" pos="23.41400 4.86000 2.68300" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_22" type="box" pos="23.24800 4.86000 2.73100" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_23" type="box" pos="23.08200 4.86000 2.77900" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_rail_rod_24" type="box" pos="22.91600 4.86000 2.82700" size="0.01500 0.01500 0.45000" quat="0.00000 0.00000 0.00000 1.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_cardboard_1" type="box" pos="23.19000 1.93000 0.38000" size="0.21000 0.14000 0.22000" material="mat_cardboard" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_fire_pipe" type="box" pos="24.80000 2.71000 1.90500" size="0.06000 0.94000 0.05500" material="mat_red_pipe" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f1_meter_box" type="box" pos="25.72400 1.86000 2.02900" size="0.22000 0.09000 0.31500" material="mat_metal_gray" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_land_fire_hydrant" type="box" pos="30.08000 4.25000 1.67500" size="0.12000 0.41000 0.47500" material="mat_red_door" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_land_plant_pot" type="box" pos="29.97000 2.02000 1.38000" size="0.17000 0.17000 0.18000" material="mat_terracotta" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_land_plant_foliage" type="box" pos="29.96000 2.02000 1.82000" size="0.20000 0.20000 0.26000" material="mat_foliage" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_land_trash_bin" type="box" pos="30.01000 3.06500 1.48000" size="0.15000 0.17500 0.28000" material="mat_stainless_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_land_stepladder" type="box" pos="30.00000 6.45000 1.92000" size="0.08000 0.22000 0.72000" quat="0.99755 0.00000 0.06994 0.00000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_toolbox" type="box" pos="26.39600 5.00000 1.49000" size="0.22000 0.11000 0.13000" material="mat_red_pipe" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_lightbox_frame" type="box" pos="24.59000 6.63000 3.36000" size="0.45000 0.08000 0.22000" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="stair_f2_lightbox_face" type="box" pos="24.59000 6.54250 3.36000" size="0.40000 0.00750 0.18000" material="mat_lightbox" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_door_wall_south" type="box" pos="21.42310 4.85500 3.80000" size="0.08000 0.03500 1.40000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_door_wall_north" type="box" pos="21.42310 7.19050 3.80000" size="0.08000 0.42050 1.40000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_door_header" type="box" pos="21.42310 5.83000 5.02500" size="0.10000 0.94000 0.17500" material="mat_red_door" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_red_door_leaf_south" type="box" pos="21.01709 5.02750 3.62000" size="0.42000 0.03000 1.22000" quat="0.12906 0.00000 0.00000 0.99164" material="mat_red_door" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_red_door_leaf_north" type="box" pos="21.01709 6.63250 3.62000" size="0.42000 0.03000 1.22000" quat="0.12906 0.00000 0.00000 -0.99164" material="mat_red_door" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_atrium_low_wall" type="box" pos="19.01125 7.49300 2.67500" size="2.26995 0.11800 0.27500" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_atrium_post_0" type="box" pos="16.81220 7.49300 3.20000" size="0.02500 0.02950 0.25000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_atrium_post_1" type="box" pos="17.94720 7.49300 3.20000" size="0.02500 0.02950 0.25000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_atrium_post_2" type="box" pos="19.08220 7.49300 3.20000" size="0.02500 0.02950 0.25000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_atrium_post_3" type="box" pos="20.21720 7.49300 3.20000" size="0.02500 0.02950 0.25000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_atrium_post_4" type="box" pos="21.21030 7.49300 3.20000" size="0.02500 0.02950 0.25000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_atrium_rail_top" type="box" pos="19.01125 7.49300 3.43000" size="2.24165 0.03540 0.02000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_atrium_rail_mid" type="box" pos="19.01125 7.49300 3.20000" size="2.24165 0.02360 0.02000" material="mat_stainless" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_conf_table_top" type="box" pos="18.16000 11.21000 3.12500" size="1.84440 0.59000 0.02500" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_conf_table_leg_0" type="box" pos="16.48590 10.73800 2.75000" size="0.04000 0.04000 0.35000" material="mat_wood_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_conf_table_leg_1" type="box" pos="19.83410 10.73800 2.75000" size="0.04000 0.04000 0.35000" material="mat_wood_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_conf_table_leg_2" type="box" pos="16.48590 11.68200 2.75000" size="0.04000 0.04000 0.35000" material="mat_wood_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_conf_table_leg_3" type="box" pos="19.83410 11.68200 2.75000" size="0.04000 0.04000 0.35000" material="mat_wood_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_chair_base_0" type="box" pos="17.16690 10.08900 2.62500" size="0.22000 0.22000 0.22500" material="mat_felt_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_chair_back_0" type="box" pos="17.16690 9.88900 3.08500" size="0.22000 0.04000 0.23500" material="mat_felt_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_chair_base_1" type="box" pos="19.08220 9.97100 2.62500" size="0.22000 0.22000 0.22500" material="mat_felt_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_chair_back_1" type="box" pos="19.08220 9.77100 3.08500" size="0.22000 0.04000 0.23500" material="mat_felt_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_chair_base_2" type="box" pos="18.08910 12.33100 2.62500" size="0.22000 0.22000 0.22500" material="mat_felt_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_chair_back_2" type="box" pos="18.08910 12.53100 3.08500" size="0.22000 0.04000 0.23500" material="mat_felt_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_floor_printer" type="box" pos="20.78465 14.26030 2.96000" size="0.49655 0.39530 0.56000" material="mat_printer_gray" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_felt_wall_east" type="box" pos="14.69530 9.45250 3.47500" size="0.07000 1.95950 1.07500" material="mat_felt_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_felt_wall_north" type="box" pos="13.16405 11.34200 3.47500" size="1.60125 0.07000 1.07500" material="mat_felt_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_felt_zigzag_west" type="box" pos="11.49280 10.19000 3.47500" size="0.07000 1.22200 1.07500" material="mat_felt_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_felt_zigzag_north_ext" type="box" pos="10.17955 11.81100 3.47500" size="1.38325 0.07000 1.07500" material="mat_felt_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_slat_frame_v_top" type="box" pos="13.21530 8.26000 4.56000" size="0.05000 1.65200 0.04000" material="mat_wood_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_slat_frame_v_bot" type="box" pos="13.21530 8.26000 2.44000" size="0.05000 1.65200 0.04000" material="mat_wood_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_0" type="box" pos="13.21530 6.64800 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_1" type="box" pos="13.21530 6.80920 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_2" type="box" pos="13.21530 6.97040 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_3" type="box" pos="13.21530 7.13160 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_4" type="box" pos="13.21530 7.29280 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_5" type="box" pos="13.21530 7.45400 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_6" type="box" pos="13.21530 7.61520 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_7" type="box" pos="13.21530 7.77640 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_8" type="box" pos="13.21530 7.93760 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_9" type="box" pos="13.21530 8.09880 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_10" type="box" pos="13.21530 8.26000 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_11" type="box" pos="13.21530 8.42120 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_12" type="box" pos="13.21530 8.58240 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_13" type="box" pos="13.21530 8.74360 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_14" type="box" pos="13.21530 8.90480 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_15" type="box" pos="13.21530 9.06600 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_16" type="box" pos="13.21530 9.22720 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_17" type="box" pos="13.21530 9.38840 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_18" type="box" pos="13.21530 9.54960 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_19" type="box" pos="13.21530 9.71080 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_v_20" type="box" pos="13.21530 9.87200 3.50000" size="0.04000 0.02500 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_slat_frame_h_top" type="box" pos="12.44950 9.86200 4.56000" size="0.81580 0.05000 0.04000" material="mat_wood_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_slat_frame_h_bot" type="box" pos="12.44950 9.86200 2.44000" size="0.81580 0.05000 0.04000" material="mat_wood_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_h_0" type="box" pos="11.67370 9.86200 3.50000" size="0.02500 0.04000 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_h_1" type="box" pos="11.82886 9.86200 3.50000" size="0.02500 0.04000 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_h_2" type="box" pos="11.98402 9.86200 3.50000" size="0.02500 0.04000 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_h_3" type="box" pos="12.13918 9.86200 3.50000" size="0.02500 0.04000 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_h_4" type="box" pos="12.29434 9.86200 3.50000" size="0.02500 0.04000 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_h_5" type="box" pos="12.44950 9.86200 3.50000" size="0.02500 0.04000 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_h_6" type="box" pos="12.60466 9.86200 3.50000" size="0.02500 0.04000 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_h_7" type="box" pos="12.75982 9.86200 3.50000" size="0.02500 0.04000 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_h_8" type="box" pos="12.91498 9.86200 3.50000" size="0.02500 0.04000 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_h_9" type="box" pos="13.07014 9.86200 3.50000" size="0.02500 0.04000 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_wood_slat_h_10" type="box" pos="13.22530 9.86200 3.50000" size="0.02500 0.04000 1.02000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_asym_south_wall" type="box" pos="10.00220 8.87950 3.50000" size="1.20590 0.08850 1.10000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_cantilever_bookshelf" type="box" pos="10.00220 9.29250 3.89000" size="0.99310 0.32450 0.39000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_metal_file_cabinet" type="box" pos="10.00215 11.29850 2.76000" size="0.85125 0.38350 0.36000" material="mat_metal_gray" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_water_dispenser" type="box" pos="9.91705 5.18020 2.92500" size="0.26955 0.22420 0.52500" material="mat_printer_gray" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_coffee_table_top" type="box" pos="8.71110 6.53720 2.89000" size="0.48240 0.40120 0.03000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_coffee_table_base" type="box" pos="8.71115 6.53720 2.63000" size="0.17025 0.14160 0.23000" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_rack_post_0" type="box" pos="6.73910 13.51100 2.79000" size="0.03000 0.03000 0.39000" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_rack_post_1" type="box" pos="7.37750 13.51100 3.11000" size="0.03000 0.03000 0.71000" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_rack_post_2" type="box" pos="8.01590 13.51100 3.47500" size="0.03000 0.03000 1.07500" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_rack_post_3" type="box" pos="8.58340 13.51100 3.47500" size="0.03000 0.03000 1.07500" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_rack_post_4" type="box" pos="6.73910 14.51400 2.79000" size="0.03000 0.03000 0.39000" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_rack_post_5" type="box" pos="7.37750 14.51400 3.11000" size="0.03000 0.03000 0.71000" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_rack_post_6" type="box" pos="8.01590 14.51400 3.47500" size="0.03000 0.03000 1.07500" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_rack_post_7" type="box" pos="8.58340 14.51400 3.47500" size="0.03000 0.03000 1.07500" material="mat_metal_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_rack_step_low" type="box" pos="7.05830 14.01250 3.12500" size="0.31920 0.50150 0.02500" material="mat_metal_blue" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_rack_step_mid" type="box" pos="7.69670 14.01250 3.77500" size="0.31920 0.50150 0.02500" material="mat_metal_blue" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_rack_step_high" type="box" pos="8.29965 14.01250 4.50500" size="0.28375 0.50150 0.02500" material="mat_metal_blue" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_rack_box_1" type="box" pos="7.07960 13.98300 2.81000" size="0.24120 0.35400 0.25000" material="mat_cardboard" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_rack_box_2" type="box" pos="7.70380 13.98300 3.42500" size="0.24120 0.35400 0.27500" material="mat_wood_pallet" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_rack_box_3" type="box" pos="8.29970 13.98300 4.09000" size="0.21280 0.35400 0.27000" material="mat_cardboard" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_gantry_pier_south" type="box" pos="5.95880 9.21500 3.17500" size="0.20000 0.12000 0.77500" material="mat_wood_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_gantry_pier_north" type="box" pos="5.95880 10.84500 3.17500" size="0.20000 0.12000 0.77500" material="mat_wood_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_gantry_beam" type="box" pos="5.95880 10.03000 3.80000" size="0.24000 0.95500 0.15000" material="mat_wood_oak" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_gantry_flank_south" type="box" pos="5.95880 6.95750 3.50000" size="0.10000 2.13750 1.10000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_gantry_flank_north" type="box" pos="5.95880 12.85750 3.50000" size="0.10000 1.89250 1.10000" material="mat_wall_white" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_exhibition_board" type="box" pos="4.04340 8.55500 3.38000" size="0.65000 0.07000 0.98000" quat="0.97134 0.00000 0.00000 0.23770" material="mat_felt_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_goal_unload_pad" type="box" pos="2.10000 10.03000 2.40600" size="0.95000 0.95000 0.00600" material="mat_wood_unload" contype="0" conaffinity="0" group="2" />
+    <geom name="f2_goal_bollard_0" type="box" pos="1.05000 8.98000 2.56000" size="0.06000 0.06000 0.16000" material="mat_wood_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_goal_bollard_1" type="box" pos="3.15000 8.98000 2.56000" size="0.06000 0.06000 0.16000" material="mat_wood_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_goal_bollard_2" type="box" pos="1.05000 11.08000 2.56000" size="0.06000 0.06000 0.16000" material="mat_wood_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+    <geom name="f2_goal_bollard_3" type="box" pos="3.15000 11.08000 2.56000" size="0.06000 0.06000 0.16000" material="mat_wood_dark" contype="1" conaffinity="1" group="1" friction="0.95 0.005 0.0001" />
+  </worldbody>
+
+  <keyframe>
+    <key name="task1_start" qpos="1.20 0.00 0.438 1 0 0 0  0 0.67 -1.3 0  0 0.67 -1.3 0  0 0.67 -1.3 0  0 0.67 -1.3 0  0.04643402 1.47736019 -0.85645732 -0.60127442 0.15154103 0.61906439" ctrl="0 0 0 0  0 0 0 0  0 0 0 0  0 0 0 0  0.04643402 1.47736019 -0.85645732 -0.60127442 0.15154103 0.61906439" />
+  </keyframe>
+</mujoco>

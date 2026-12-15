@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.0.2)
+project(go_planner_control)
+find_package(catkin REQUIRED COMPONENTS roscpp geometry_msgs nav_msgs sensor_msgs
+  trajectory_msgs std_msgs go_planner_msgs go_planner_common tf2_geometry_msgs)
+catkin_package(INCLUDE_DIRS include CATKIN_DEPENDS roscpp geometry_msgs nav_msgs
+  sensor_msgs trajectory_msgs std_msgs go_planner_msgs go_planner_common tf2_geometry_msgs)
+include_directories(include ${catkin_INCLUDE_DIRS})
+add_executable(safety_shield_node src/safety_shield_node.cpp)
+target_compile_features(safety_shield_node PRIVATE cxx_std_17)
+target_link_libraries(safety_shield_node ${catkin_LIBRARIES})
+add_dependencies(safety_shield_node ${catkin_EXPORTED_TARGETS})
+if(CATKIN_ENABLE_TESTING)
+  catkin_add_gtest(test_safety_core tests/test_safety_core.cpp)
+  if(TARGET test_safety_core)
+    target_compile_features(test_safety_core PRIVATE cxx_std_17)
+    target_link_libraries(test_safety_core ${catkin_LIBRARIES})
+    add_dependencies(test_safety_core ${catkin_EXPORTED_TARGETS})
+  endif()
+endif()
+install(TARGETS safety_shield_node RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+install(DIRECTORY include/${PROJECT_NAME}/
+  DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION})
+install(DIRECTORY launch DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})

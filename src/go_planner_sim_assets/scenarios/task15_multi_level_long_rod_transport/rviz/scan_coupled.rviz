@@ -1,0 +1,80 @@
+Panels:
+  - Class: rviz/Displays
+    Name: Displays
+  - Class: rviz/Selection
+    Name: Selection
+Visualization Manager:
+  Class: ""
+  Enabled: true
+  Global Options:
+    Fixed Frame: world
+    Background Color: 24; 28; 34
+    Frame Rate: 30
+  Displays:
+    - Class: rviz/Grid
+      Name: Ground
+      Enabled: true
+      Plane Cell Count: 40
+      Cell Size: 0.25
+      Color: 92; 103; 116
+      Alpha: 0.45
+    - Class: rviz/RobotModel
+      Name: Go2W + Piper
+      Enabled: true
+      Robot Description: robot_description
+      Visual Enabled: true
+      Collision Enabled: false
+      Alpha: 1
+      TF Prefix: ""
+    - Class: rviz/MarkerArray
+      Name: Predefined scene
+      Enabled: true
+      Marker Topic: /planning/scene_markers
+      Queue Size: 10
+    - Class: rviz/Path
+      Name: Global soft route
+      Enabled: true
+      Topic: /planning/global_route
+      Color: 45; 220; 95
+      Line Style: Lines
+      Line Width: 0.018
+      Queue Size: 2
+    - Class: rviz/MarkerArray
+      Name: Active clicked goal
+      Enabled: true
+      Marker Topic: /planning/goal_marker
+      Queue Size: 2
+    - Class: rviz/MarkerArray
+      Name: Terrain support
+      Enabled: true
+      Marker Topic: /planning/terrain_support
+      Queue Size: 5
+    - Class: rviz/MarkerArray
+      Name: Planned spline
+      Enabled: true
+      Marker Topic: /planning/trajectory_markers
+      Queue Size: 10
+    - Class: rviz/MarkerArray
+      Name: Executed trace and payload
+      Enabled: true
+      Marker Topic: /planning/robot_markers
+      Queue Size: 10
+  Tools:
+    - Class: rviz/Interact
+    - Class: rviz/MoveCamera
+    - Class: rviz/Select
+    - Class: rviz/SetGoal
+      Topic: /move_base_simple/goal
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Distance: 14
+      Pitch: 0.62
+      Yaw: 1.57
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0.4
+Window Geometry:
+  Width: 1280
+  Height: 820

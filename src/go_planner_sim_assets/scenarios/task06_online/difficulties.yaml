@@ -1,0 +1,39 @@
+schema_version: 4
+task_id: '06'
+variants:
+  easy:
+    event:
+      name: inserted_obstacle
+      center:
+      - 0.6
+      - 0
+      - 0.8
+      size:
+      - 0.35
+      - 0.5
+      - 1.6
+      progress: 0.43125
+  normal:
+    event:
+      name: inserted_obstacle
+      center:
+      - 0.4
+      - 0
+      - 0.8
+      size:
+      - 0.5
+      - 0.7
+      - 1.6
+      progress: 0.39375
+  hard:
+    event:
+      name: inserted_obstacle
+      center:
+      - 0.2
+      - 0
+      - 0.8
+      size:
+      - 0.7
+      - 0.95
+      - 1.6
+      progress: 0.35625

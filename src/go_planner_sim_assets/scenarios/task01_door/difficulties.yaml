@@ -1,0 +1,18 @@
+schema_version: 4
+task_id: '01'
+variants:
+  easy:
+    gates:
+    - x: 0
+      y: 0
+      w: 1.5
+  normal:
+    gates:
+    - x: 0
+      y: 0
+      w: 1.3
+  hard:
+    gates:
+    - x: 0
+      y: 0
+      w: 1.15

@@ -1,0 +1,28 @@
+cmake_minimum_required(VERSION 3.0.2)
+project(go_planner_perception)
+find_package(catkin REQUIRED COMPONENTS
+  go_planner_common go_planner_msgs roscpp sensor_msgs nav_msgs geometry_msgs)
+find_package(CUDA 11.8 REQUIRED)
+catkin_package(INCLUDE_DIRS include LIBRARIES go_planner_perception
+  CATKIN_DEPENDS go_planner_common go_planner_msgs roscpp sensor_msgs nav_msgs geometry_msgs)
+include_directories(include ${catkin_INCLUDE_DIRS} ${CUDA_INCLUDE_DIRS})
+set(CUDA_NVCC_FLAGS ${CUDA_NVCC_FLAGS} -O3 --use_fast_math -std=c++17
+  -gencode=arch=compute_87,code=sm_87 -gencode=arch=compute_89,code=sm_89)
+cuda_add_library(go_planner_perception src/gpu_circular_map.cu)
+set_target_properties(go_planner_perception PROPERTIES CUDA_SEPARABLE_COMPILATION ON)
+target_link_libraries(go_planner_perception ${CUDA_LIBRARIES})
+add_executable(go_planner_dynamic_tracker_node src/dynamic_tracker_node.cpp)
+target_compile_features(go_planner_dynamic_tracker_node PRIVATE cxx_std_17)
+target_link_libraries(go_planner_dynamic_tracker_node ${catkin_LIBRARIES})
+add_dependencies(go_planner_dynamic_tracker_node ${catkin_EXPORTED_TARGETS})
+install(TARGETS go_planner_dynamic_tracker_node
+  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+if(CATKIN_ENABLE_TESTING)
+  find_package(GTest REQUIRED)
+  find_package(Threads REQUIRED)
+  catkin_add_gtest(test_gpu_map tests/test_gpu_map.cpp)
+  target_link_libraries(test_gpu_map go_planner_perception ${CUDA_LIBRARIES} Threads::Threads)
+  catkin_add_gtest(test_elevation tests/test_elevation.cpp)
+  target_compile_features(test_elevation PRIVATE cxx_std_17)
+  target_link_libraries(test_elevation Threads::Threads)
+endif()

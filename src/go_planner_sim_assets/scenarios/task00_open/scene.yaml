@@ -1,0 +1,11 @@
+schema_version: 4
+task_id: '00'
+scene:
+  name: open
+  bounds:
+  - - -3.0
+    - 3.0
+  - - -2.5
+    - 2.5
+  payload: rod
+  note: Open-space transport distance is the difficulty variable.

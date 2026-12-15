@@ -1,0 +1,6 @@
+uint64 track_id
+geometry_msgs/Point center
+geometry_msgs/Vector3 velocity
+geometry_msgs/Vector3 radii
+float64 confidence
+duration prediction_valid_for

@@ -1,0 +1,8 @@
+<launch>
+  <!-- Observation-only default. The separate Task15 closed-loop test launch
+       explicitly enables experimental discrete-clearance candidate execution. -->
+  <node pkg="go_planner_control" type="safety_shield_node" name="go_planner_safety_shield" output="screen">
+    <param name="enable_actuation" value="false"/>
+    <param name="max_speed_m_s" value="0.10"/>
+  </node>
+</launch>

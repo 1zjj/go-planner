@@ -1,0 +1,27 @@
+schema_version: 4
+task_id: '05'
+variants:
+  easy:
+    forest:
+      count: 10
+      region:
+      - - -3.2
+        - 3.2
+      - - -4.2
+        - 4.2
+  normal:
+    forest:
+      count: 20
+      region:
+      - - -3.2
+        - 3.2
+      - - -4.2
+        - 4.2
+  hard:
+    forest:
+      count: 45
+      region:
+      - - -3.2
+        - 3.2
+      - - -4.2
+        - 4.2
