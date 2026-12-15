@@ -21,6 +21,18 @@
   <arg name="nominal_base_height" default="0.439"/>
   <arg name="horizontal_samples" default="420"/>
   <arg name="vertical_samples" default="24"/>
+  <!-- Group B mainline defaults: de-biased neutral arm seed + 3D ESDF neighborhood openness
+       guidance + joint acceleration/comfort/limit-margin constraints (overridable via args) -->
+  <arg name="use_neutral_arm_seed" default="true"/>
+  <arg name="w_esdf_openness" default="18.0"/>
+  <arg name="esdf_openness_gate_m" default="0.30"/>
+  <arg name="esdf_openness_delta_m" default="0.15"/>
+  <arg name="w_arm_accel" default="1.2"/>
+  <arg name="w_arm_comfort" default="0.40"/>
+  <arg name="w_arm_limit_margin" default="4.0"/>
+  <arg name="arm_limit_margin_rad" default="0.25"/>
+  <arg name="w_arm_vel" default="0.45"/>
+  <arg name="max_arm_velocity" default="0.85"/>
 
   <param name="/fastlio_world_bridge/maximum_vertical_excursion" value="2.5"/>
 
@@ -82,7 +94,7 @@
     <param name="max_vx" value="$(arg max_speed)"/>
     <param name="max_vy" value="0.0"/>
     <param name="max_wz" value="$(arg max_yaw_rate)"/>
-    <param name="max_arm_velocity" value="1.20"/>
+    <param name="max_arm_velocity" value="$(arg max_arm_velocity)"/>
     <param name="base_height_m" value="$(arg nominal_base_height)"/>
     <param name="prefer_low_longitudinal_narrow" value="true"/>
     <param name="soft_clearance_m" value="0.18"/>
@@ -90,7 +102,15 @@
     <param name="smoothness_weight" value="0.60"/>
     <param name="w_wz" value="0.22"/>
     <param name="arm_goal_weight" value="0.05"/>
-    <param name="w_arm_vel" value="0.10"/>
+    <param name="w_arm_vel" value="$(arg w_arm_vel)"/>
+    <param name="use_neutral_arm_seed" value="$(arg use_neutral_arm_seed)"/>
+    <param name="w_esdf_openness" value="$(arg w_esdf_openness)"/>
+    <param name="esdf_openness_gate_m" value="$(arg esdf_openness_gate_m)"/>
+    <param name="esdf_openness_delta_m" value="$(arg esdf_openness_delta_m)"/>
+    <param name="w_arm_accel" value="$(arg w_arm_accel)"/>
+    <param name="w_arm_comfort" value="$(arg w_arm_comfort)"/>
+    <param name="w_arm_limit_margin" value="$(arg w_arm_limit_margin)"/>
+    <param name="arm_limit_margin_rad" value="$(arg arm_limit_margin_rad)"/>
   </node>
 
   <!-- 6. 50 Hz raw point-cloud safety shield (3 cm hard clearance intact) -->

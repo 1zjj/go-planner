@@ -99,6 +99,18 @@ struct Parameters {
   // Per-axis base control weights (non-holonomic wheeled base suppresses vy)
   // and arm joint velocity damping to prevent open-space arm jitter.
   float w_vx{0.02f},w_vy{10.0f},w_wz{0.02f},w_arm_vel{0.35f};
+  // Optional Group-B de-biased neutral seed, 3D ESDF neighborhood openness guidance,
+  // and arm joint acceleration / comfort / limit-margin regularization (all default off
+  // to preserve legacy task15 / task1 behavior bit-for-bit).
+  bool use_neutral_arm_seed{false};
+  float w_esdf_openness{0.0f};
+  float esdf_openness_gate_m{0.38f};
+  float esdf_openness_delta_m{0.15f};
+  float w_arm_accel{0.0f};
+  float w_arm_comfort{0.0f};
+  float w_arm_limit_margin{0.0f};
+  float arm_limit_margin_rad{0.25f};
+  std::array<float,6> prev_arm_vel{{0.f,0.f,0.f,0.f,0.f,0.f}};
   // Used by DeadendEscapeFsm::BACKTRACK to reverse along history without spinning.
   bool prefer_reverse{false};
   std::uint32_t seed{1};

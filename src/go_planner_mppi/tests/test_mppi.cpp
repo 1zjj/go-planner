@@ -1185,4 +1185,84 @@ TEST(SplineDialMppi, MidHeightMultimodalSeedsSpanWorkspaceWithSafeLimitsAndSelfC
   }
 }
 
+TEST(SplineDialMppi, NeutralSeedAndLowMirrorsAreSymmetricAndCollisionFree){
+  auto geometry=go_planner_common::load_payload_yaml(GO_PLANNER_TEST_PAYLOADS,"long_rod_1500");
+  const auto points=go_planner_common::sample_payload_surface(geometry,96,.035);
+  const auto mount_tf=go_planner_common::from_xyz_rpy(
+      geometry.mount_xyz[0],geometry.mount_xyz[1],geometry.mount_xyz[2],
+      geometry.mount_rpy[0],geometry.mount_rpy[1],geometry.mount_rpy[2]);
+  constexpr double kBaseZ=0.438;
+  const auto base_tf=go_planner_common::from_xyz_rpy(0.,0.,kBaseZ,0.,0.,0.);
+  go_planner_mppi::Limits lim;
+  auto eval=[&](const double q[6],double& min_z,double& max_z,double& cy,double& min_self){
+    go_planner_common::Transform3d links[7];
+    go_planner_common::piper_fk_from_base(q,links);
+    const auto ptf=go_planner_common::multiply(go_planner_common::multiply(base_tf,links[6]),mount_tf);
+    min_z=10.;max_z=-10.;min_self=10.;cy=ptf.v[7];
+    for(const auto& pt:points){
+      const double wx=ptf.v[0]*pt.xyz[0]+ptf.v[1]*pt.xyz[1]+ptf.v[2]*pt.xyz[2]+ptf.v[3];
+      const double wy=ptf.v[4]*pt.xyz[0]+ptf.v[5]*pt.xyz[1]+ptf.v[6]*pt.xyz[2]+ptf.v[7];
+      const double wz=ptf.v[8]*pt.xyz[0]+ptf.v[9]*pt.xyz[1]+ptf.v[10]*pt.xyz[2]+ptf.v[11];
+      min_z=std::min(min_z,wz);max_z=std::max(max_z,wz);
+      for(int b=-1;b<=1;++b){
+        const double bx=b*0.22;
+        min_self=std::min(min_self,std::sqrt((wx-bx)*(wx-bx)+wy*wy+(wz-kBaseZ)*(wz-kBaseZ))-(pt.radius+0.26));
+      }
+    }
+  };
+  double nz0,nz1,ncy,nself;
+  eval(go_planner_common::kNeutralVertArm,nz0,nz1,ncy,nself);
+  EXPECT_LE(std::fabs(ncy),0.01);
+  EXPECT_GE(nz1-nz0,1.40);
+  EXPECT_GE(nself,0.04);
+  for(int j=0;j<6;++j){
+    EXPECT_GE(go_planner_common::kNeutralVertArm[j]-lim.lower[j],0.45);
+    EXPECT_GE(lim.upper[j]-go_planner_common::kNeutralVertArm[j],0.45);
+  }
+  double lz0,lz1,lcy,lself,rz0,rz1,rcy,rself;
+  eval(go_planner_common::kLowLeftMirrorArm,lz0,lz1,lcy,lself);
+  eval(go_planner_common::kLowRightMirrorArm,rz0,rz1,rcy,rself);
+  EXPECT_NEAR(lcy,-rcy,0.01);
+  EXPECT_GT(lcy,0.10);
+  EXPECT_LT(rcy,-0.10);
+  EXPECT_NEAR(lz1,rz1,0.01);
+  EXPECT_LE(lz1,0.85);
+  EXPECT_GE(lself,0.04);
+  EXPECT_GE(rself,0.04);
+}
+
+TEST(SplineDialMppi, EsdfOpennessGuidanceAndJointComfortSmoothMotion){
+  if(!gpu_available())GTEST_SKIP()<<"CUDA device unavailable";
+  auto geometry=go_planner_common::load_payload_yaml(GO_PLANNER_TEST_PAYLOADS,"long_rod_1500");
+  const auto points=go_planner_common::sample_payload_surface(geometry,96,.035);
+  go_planner_mppi::PayloadMount mount;mount.xyz=geometry.mount_xyz;mount.rpy=geometry.mount_rpy;
+  // Build real 3D ESDF with a right-side wall at y <= -0.35 m (open on left +Y).
+  constexpr int nx=100,ny=100,nz=50;
+  go_planner_perception::GpuCircularMap gpu(nx,ny,nz,.05f);
+  const auto n=static_cast<std::size_t>(nx)*ny*nz;
+  std::vector<std::uint8_t> occupied(n,0),observed(n,1),self(n,0);
+  for(int iz=0;iz<nz;++iz)for(int iy=0;iy<ny;++iy)for(int ix=0;ix<nx;++ix){
+    const float wy=-2.5f+(iy+0.5f)*0.05f;
+    if(wy<=-0.35f)occupied[(static_cast<std::size_t>(iz)*ny+iy)*nx+ix]=1;
+  }
+  gpu.set_occupancy(occupied,observed);gpu.set_self_mask(self);gpu.rebuild_esdf();
+  auto map=open_snapshot();map.observed=observed;map.esdf_cm=gpu.esdf_cm();map.self_mask=self;
+  go_planner_common::WholeBodyState start;
+  for(int j=0;j<6;++j)start.arm[j]=go_planner_common::kMidHeightCenteredArm[j];
+  go_planner_mppi::Goal goal;goal.x=0.60;goal.y=0.0;goal.arm=start.arm;
+  go_planner_mppi::Parameters params;
+  params.samples=512;params.iterations=3;params.seed=37;
+  params.base_height_m=0.438f;params.use_nonuniform_dt=true;
+  params.use_neutral_arm_seed=true;
+  params.w_esdf_openness=18.0f;params.esdf_openness_gate_m=0.30f;params.esdf_openness_delta_m=0.15f;
+  params.w_arm_accel=1.2f;params.w_arm_vel=0.45f;
+  params.w_arm_comfort=0.40f;params.w_arm_limit_margin=4.0f;params.arm_limit_margin_rad=0.25f;
+  const auto res=go_planner_mppi::SplineDialMppi{}.solve(
+      start,goal,map,points,{},go_planner_mppi::Limits{},params,mount);
+  ASSERT_TRUE(res.valid);
+  EXPECT_GE(res.predicted_clearance,params.min_clearance);
+  EXPECT_GT(res.states.back().x,start.x);
+  EXPECT_LT(res.compute_ms,20.0f);
+}
+
 int main(int argc,char** argv){testing::InitGoogleTest(&argc,argv);return RUN_ALL_TESTS();}

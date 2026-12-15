@@ -31,8 +31,11 @@ struct DeviceWeights {float noise[9],dt,horizon_s,temp,max_vx,max_reverse_vx,max
   float soft_clearance_m,w_soft_clearance,min_self_clearance;
   float base_height,w_unknown,unknown_fraction_limit,unknown_max_speed;
   float goal_pos,goal_yaw,payload_progress,w_com_hinge,w_com_inertia,arm_goal,smoothness,w_vx,w_vy,w_wz,w_arm_vel,cold_vx,cold_wz;
+  float w_esdf_openness,esdf_openness_gate_m,esdf_openness_delta_m;
+  float w_arm_accel,w_arm_comfort,w_arm_limit_margin,arm_limit_margin_rad;
+  float prev_arm_vel[6];
   float step_dt[kHorizonSteps],step_t[kHorizonSteps+1];
-  std::uint32_t seed;std::uint8_t enable_mixed_priors,enable_reverse_prior,prefer_reverse;};
+  std::uint32_t seed;std::uint8_t enable_mixed_priors,enable_reverse_prior,prefer_reverse,use_neutral_arm_seed;};
 void check(cudaError_t e,const char* where){if(e!=cudaSuccess)
   throw std::runtime_error(std::string(where)+": "+cudaGetErrorString(e));}
 template<class T> T* allocate(std::size_t n){T* p=nullptr;check(cudaMalloc(reinterpret_cast<void**>(&p),n*sizeof(T)),"cudaMalloc");return p;}
@@ -317,6 +320,20 @@ __global__ void generate_samples_kernel(const float* nominal,float* sample_knots
       static_cast<float>(go_planner_common::kMidHeightSideLeftArm[3]),
       static_cast<float>(go_planner_common::kMidHeightSideLeftArm[4]),
       static_cast<float>(go_planner_common::kMidHeightSideLeftArm[5])};
+  const float kNeutralVert[6]={
+      static_cast<float>(go_planner_common::kNeutralVertArm[0]),
+      static_cast<float>(go_planner_common::kNeutralVertArm[1]),
+      static_cast<float>(go_planner_common::kNeutralVertArm[2]),
+      static_cast<float>(go_planner_common::kNeutralVertArm[3]),
+      static_cast<float>(go_planner_common::kNeutralVertArm[4]),
+      static_cast<float>(go_planner_common::kNeutralVertArm[5])};
+  const float kLowLeft[6]={
+      static_cast<float>(go_planner_common::kLowLeftMirrorArm[0]),
+      static_cast<float>(go_planner_common::kLowLeftMirrorArm[1]),
+      static_cast<float>(go_planner_common::kLowLeftMirrorArm[2]),
+      static_cast<float>(go_planner_common::kLowLeftMirrorArm[3]),
+      static_cast<float>(go_planner_common::kLowLeftMirrorArm[4]),
+      static_cast<float>(go_planner_common::kLowLeftMirrorArm[5])};
   float base_u=0.f,noise_scale=1.f;
   if(sample<pool_b_start){
     // Pool A (10%): A* cruise + multi-height (low / mid-centered / mid-side / vertical) tuck-then-go priors.
@@ -329,14 +346,27 @@ __global__ void generate_samples_kernel(const float* nominal,float* sample_knots
     else if(d==2)base_u=(tuck_then_go&&knot<2)?0.f:weights.cold_wz;
     else {
       const int j=d-3;float target_q=goal.q[j];
-      if(variant==0||variant==2)target_q=kHomoLow[j];
-      else if(variant==1||variant==3)target_q=kHomoVert[j];
-      else if(variant==4||variant==7)target_q=kMidCentered[j];
-      else if(variant==5)target_q=kMidSideRight[j];
-      else if(variant==6)target_q=kMidSideLeft[j];
-      else if(variant==8||variant==9)target_q=kVertPos[j];
-      else if(variant==10)target_q=kVertNeg[j];
-      else if(variant==11)target_q=kLowRight[j];
+      if(weights.use_neutral_arm_seed){
+        // De-biased 100% left-right symmetric neutral prior bank (zero right bias).
+        if(variant==0||variant==2)target_q=kMidCentered[j];
+        else if(variant==1||variant==3)target_q=kNeutralVert[j];
+        else if(variant==4)target_q=kMidSideLeft[j];
+        else if(variant==5)target_q=kMidSideRight[j];
+        else if(variant==6)target_q=kLowLeft[j];
+        else if(variant==7)target_q=kLowRight[j];
+        else if(variant==8)target_q=kVertPos[j];
+        else if(variant==9)target_q=kVertNeg[j];
+        else target_q=goal.q[j];
+      }else{
+        if(variant==0||variant==2)target_q=kHomoLow[j];
+        else if(variant==1||variant==3)target_q=kHomoVert[j];
+        else if(variant==4||variant==7)target_q=kMidCentered[j];
+        else if(variant==5)target_q=kMidSideRight[j];
+        else if(variant==6)target_q=kMidSideLeft[j];
+        else if(variant==8||variant==9)target_q=kVertPos[j];
+        else if(variant==10)target_q=kVertNeg[j];
+        else if(variant==11)target_q=kLowRight[j];
+      }
       base_u=prior_arm_rate(target_q,start.q[j],horizon_s,limits.velocity[j]);
     }
     noise_scale=clean?0.f:(d<3?.5f:1.f);
@@ -347,14 +377,25 @@ __global__ void generate_samples_kernel(const float* nominal,float* sample_knots
     if(d<3){base_u=0.f;noise_scale=0.f;}
     else {
       const int j=d-3;float target_q=start.q[j];
-      if(variant==1)target_q=kVertPos[j];
-      else if(variant==2)target_q=kHomoVert[j];
-      else if(variant==3)target_q=kHomoLow[j];
-      else if(variant==4)target_q=kMidCentered[j];
-      else if(variant==5)target_q=kMidSideRight[j];
-      else if(variant==6)target_q=kMidSideLeft[j];
-      else if(variant==7)target_q=kLowRight[j];
-      else if(variant==8)target_q=kVertNeg[j];
+      if(weights.use_neutral_arm_seed){
+        if(variant==1)target_q=kMidCentered[j];
+        else if(variant==2)target_q=kNeutralVert[j];
+        else if(variant==3)target_q=kMidSideLeft[j];
+        else if(variant==4)target_q=kMidSideRight[j];
+        else if(variant==5)target_q=kLowLeft[j];
+        else if(variant==6)target_q=kLowRight[j];
+        else if(variant==7)target_q=kVertPos[j];
+        else if(variant==8)target_q=kVertNeg[j];
+      }else{
+        if(variant==1)target_q=kVertPos[j];
+        else if(variant==2)target_q=kHomoVert[j];
+        else if(variant==3)target_q=kHomoLow[j];
+        else if(variant==4)target_q=kMidCentered[j];
+        else if(variant==5)target_q=kMidSideRight[j];
+        else if(variant==6)target_q=kMidSideLeft[j];
+        else if(variant==7)target_q=kLowRight[j];
+        else if(variant==8)target_q=kVertNeg[j];
+      }
       base_u=prior_arm_rate(target_q,start.q[j],horizon_s,limits.velocity[j]);
       noise_scale=clean?0.f:1.3f;
     }
@@ -370,13 +411,23 @@ __global__ void generate_samples_kernel(const float* nominal,float* sample_knots
     else if(d==2)base_u=0.f;
     else {
       const int j=d-3;float target_q=start.q[j];
-      if(variant==0)target_q=kHomoLow[j];
-      else if(variant==1)target_q=kHomoVert[j];
-      else if(variant==2)target_q=kMidCentered[j];
-      else if(variant==3)target_q=kMidSideRight[j];
-      else if(variant==4)target_q=kMidSideLeft[j];
-      else if(variant==5)target_q=kVertPos[j];
-      else if(variant==6)target_q=kLowRight[j];
+      if(weights.use_neutral_arm_seed){
+        if(variant==0)target_q=kMidCentered[j];
+        else if(variant==1)target_q=kNeutralVert[j];
+        else if(variant==2)target_q=kMidSideLeft[j];
+        else if(variant==3)target_q=kMidSideRight[j];
+        else if(variant==4)target_q=kLowLeft[j];
+        else if(variant==5)target_q=kLowRight[j];
+        else if(variant==6)target_q=goal.q[j];
+      }else{
+        if(variant==0)target_q=kHomoLow[j];
+        else if(variant==1)target_q=kHomoVert[j];
+        else if(variant==2)target_q=kMidCentered[j];
+        else if(variant==3)target_q=kMidSideRight[j];
+        else if(variant==4)target_q=kMidSideLeft[j];
+        else if(variant==5)target_q=kVertPos[j];
+        else if(variant==6)target_q=kLowRight[j];
+      }
       base_u=prior_arm_rate(target_q,start.q[j],horizon_s,limits.velocity[j]);
     }
     noise_scale=clean?0.f:(d<3?.5f:1.2f);
@@ -418,7 +469,7 @@ __global__ void rollout_kernel(const float* sample_knots,const DeviceMap map,
   const int total_items=(horizon+1)*geometry_count;
   extern __shared__ float sphere_data[];
   __shared__ DeviceState state;
-  __shared__ float path_total,last_payload_x,last_payload_y,start_static_min,warp_min[kWarps],warp_penalty[kWarps],warp_soft[kWarps];
+  __shared__ float path_total,last_payload_x,last_payload_y,start_static_min,warp_min[kWarps],warp_penalty[kWarps],warp_soft[kWarps],warp_openness[kWarps];
   __shared__ int path_bad,warp_bad[kWarps],warp_unknown[kWarps],exceeded_speed,need_recheck;
   for(int pass=0;pass<2;++pass){
     const bool limit_unknown_speed=(pass==1);
@@ -447,6 +498,9 @@ __global__ void rollout_kernel(const float* sample_knots,const DeviceMap map,
       start_static_min=s_min;
       last_payload_x=payload_com_x;last_payload_y=payload_com_y;
       float previous[9]={0.f};
+      if(weights.w_arm_accel>0.f){
+        for(int j=0;j<6;++j)previous[3+j]=weights.prev_arm_vel[j];
+      }
       for(int step=0;step<horizon;++step){
         const float sdt=weights.step_dt[step];
         const float previous_x=state.x,previous_y=state.y,previous_z=state.z;
@@ -493,7 +547,36 @@ __global__ void rollout_kernel(const float* sample_knots,const DeviceMap map,
             atomicMin(first_failure+sample,static_cast<std::uint32_t>(((step+1)*(geometry_count+1))*16+2));}
           state.z=support_z;state.roll=support_roll;state.pitch=support_pitch;
         }
+        if(weights.w_arm_accel>0.f){
+          const float inv_sdt=1.f/fmaxf(.02f,sdt);
+          float acc_sq=0.f;
+          for(int j=0;j<6;++j){
+            const float ddq=(u[3+j]-previous[3+j])*inv_sdt;
+            acc_sq+=ddq*ddq;
+          }
+          path_total+=weights.w_arm_accel*acc_sq*sdt;
+        }
         for(int d=0;d<9;++d){path_total+=weights.smoothness*(u[d]-previous[d])*(u[d]-previous[d]);previous[d]=u[d];}
+        if(weights.w_arm_limit_margin>0.f){
+          const float lm=weights.arm_limit_margin_rad;
+          float lim_pen=0.f;
+          for(int j=0;j<6;++j){
+            const float ex_lo=fmaxf(0.f,(limits.lower[j]+lm)-state.q[j]);
+            const float ex_hi=fmaxf(0.f,state.q[j]-(limits.upper[j]-lm));
+            lim_pen+=ex_lo*ex_lo+ex_hi*ex_hi;
+          }
+          path_total+=weights.w_arm_limit_margin*lim_pen*sdt;
+        }
+        if(weights.w_arm_comfort>0.f){
+          constexpr float kComfQ[6]={0.f,0.3731f,-1.0261f,0.f,-0.8040f,1.5708f};
+          constexpr float kComfW[6]={1.6f,0.45f,0.45f,1.6f,0.45f,0.80f};
+          float comf_pen=0.f;
+          for(int j=0;j<6;++j){
+            const float dq=state.q[j]-kComfQ[j];
+            comf_pen+=kComfW[j]*dq*dq;
+          }
+          path_total+=weights.w_arm_comfort*comf_pen*sdt;
+        }
 
         float* step_geometry=sphere_data+static_cast<std::size_t>(step+1)*geometry_count*4;
         write_state_geometry(state,weights,model,payload_mount,payload,payload_count,step_geometry,
@@ -528,7 +611,7 @@ __global__ void rollout_kernel(const float* sample_knots,const DeviceMap map,
       }
     }
     __syncthreads();
-    float local_min=10.f,local_penalty=0.f,local_soft=0.f;int local_bad=0,local_unknown=0;
+    float local_min=10.f,local_penalty=0.f,local_soft=0.f,local_openness=0.f;int local_bad=0,local_unknown=0;
     for(int flat=threadIdx.x;flat<total_items;flat+=blockDim.x){
       const int step=flat/geometry_count;
       const int i=flat-step*geometry_count;
@@ -545,6 +628,31 @@ __global__ void rollout_kernel(const float* sample_knots,const DeviceMap map,
       }else if(clearance<weights.soft_clearance_m){
         const float margin=weights.soft_clearance_m-clearance;
         local_soft+=margin*margin;
+      }
+      if(weights.w_esdf_openness>0.f&&step>0&&i>=3&&clearance>=weights.min_clearance&&
+          clearance<weights.esdf_openness_gate_m){
+        const float gate=weights.esdf_openness_gate_m;
+        const float u_g=clampf((gate-clearance)/fmaxf(.05f,gate-weights.min_clearance),0.f,1.f);
+        const float gate_s=u_g*u_g*(3.f-2.f*u_g);
+        const float d=weights.esdf_openness_delta_m;
+        const float c_fb=clampf(clearance,0.f,gate);
+        auto sample_nbr=[&](float nx,float ny,float nz){
+          bool kn=false;
+          const float cn=lookup_clearance(map,nx,ny,nz,p[3],kn);
+          if(!kn&&cn<0.f)return c_fb;
+          return clampf(cn,0.f,gate);
+        };
+        const float c_px=sample_nbr(p[0]+d,p[1],p[2]);
+        const float c_mx=sample_nbr(p[0]-d,p[1],p[2]);
+        const float c_py=sample_nbr(p[0],p[1]+d,p[2]);
+        const float c_my=sample_nbr(p[0],p[1]-d,p[2]);
+        const float c_pz=sample_nbr(p[0],p[1],p[2]+d);
+        const float c_mz=sample_nbr(p[0],p[1],p[2]-d);
+        const float nbr_mean=(c_px+c_mx+c_py+c_my+c_pz+c_mz)*(1.f/6.f);
+        const float gx=c_px-c_mx,gy=c_py-c_my,gz=c_pz-c_mz;
+        const float grad_mag=fminf(sqrtf(gx*gx+gy*gy+gz*gz)/(2.f*fmaxf(.05f,d)),1.f);
+        const float deficit=fmaxf(0.f,gate-nbr_mean)/gate;
+        local_openness+=gate_s*(deficit*deficit+0.25f*deficit*grad_mag);
       }
       // Basic payload-to-base/proximal-link self-collision check (excludes distal link5/link6).
       // Squared-distance gate is algebraically identical and avoids ~20M sqrtf calls per solve.
@@ -577,20 +685,23 @@ __global__ void rollout_kernel(const float* sample_knots,const DeviceMap map,
       local_min=fminf(local_min,__shfl_down_sync(0xffffffff,local_min,offset));
       local_penalty+=__shfl_down_sync(0xffffffff,local_penalty,offset);
       local_soft+=__shfl_down_sync(0xffffffff,local_soft,offset);
+      local_openness+=__shfl_down_sync(0xffffffff,local_openness,offset);
       local_bad+=__shfl_down_sync(0xffffffff,local_bad,offset);
       local_unknown+=__shfl_down_sync(0xffffffff,local_unknown,offset);
     }
-    if(lane==0){warp_min[warp]=local_min;warp_penalty[warp]=local_penalty;warp_soft[warp]=local_soft;warp_bad[warp]=local_bad;warp_unknown[warp]=local_unknown;}
+    if(lane==0){warp_min[warp]=local_min;warp_penalty[warp]=local_penalty;warp_soft[warp]=local_soft;warp_openness[warp]=local_openness;warp_bad[warp]=local_bad;warp_unknown[warp]=local_unknown;}
     __syncthreads();
     if(warp==0){
       float m=lane<kWarps?warp_min[lane]:10.f;
       float p=lane<kWarps?warp_penalty[lane]:0.f;
       float soft=lane<kWarps?warp_soft[lane]:0.f;
+      float openness=lane<kWarps?warp_openness[lane]:0.f;
       int b=lane<kWarps?warp_bad[lane]:0;
       int unknown=lane<kWarps?warp_unknown[lane]:0;
       for(int offset=16;offset>0;offset>>=1){
         m=fminf(m,__shfl_down_sync(0xffffffff,m,offset));
         p+=__shfl_down_sync(0xffffffff,p,offset);soft+=__shfl_down_sync(0xffffffff,soft,offset);
+        openness+=__shfl_down_sync(0xffffffff,openness,offset);
         b+=__shfl_down_sync(0xffffffff,b,offset);
         unknown+=__shfl_down_sync(0xffffffff,unknown,offset);
       }
@@ -606,6 +717,9 @@ __global__ void rollout_kernel(const float* sample_knots,const DeviceMap map,
           const float dz=goal.z-state.z;float total=path_total+p;
           const float worst_margin=fmaxf(0.f,weights.soft_clearance_m-fmaxf(m,weights.min_clearance));
           total+=weights.w_soft_clearance*(soft/total_checks+.5f*worst_margin*worst_margin);
+          if(weights.w_esdf_openness>0.f){
+            total+=weights.w_esdf_openness*(openness/total_checks);
+          }
           unknown_fraction[sample]=uf;
           total+=weights.w_unknown*uf;
           total+=weights.goal_pos*(dx*dx+dy*dy+dz*dz)+weights.goal_yaw*dyaw*dyaw;
@@ -897,6 +1011,14 @@ Candidate SplineDialMppi::solve(const go_planner_common::WholeBodyState& start,
   dw.w_com_inertia=std::max(0.f,p.w_com_inertia);
   dw.arm_goal=p.arm_goal_weight;dw.smoothness=p.smoothness_weight;dw.seed=p.seed;
   dw.w_vx=p.w_vx;dw.w_vy=p.w_vy;dw.w_wz=p.w_wz;dw.w_arm_vel=p.w_arm_vel;
+  dw.w_esdf_openness=std::max(0.f,p.w_esdf_openness);
+  dw.esdf_openness_gate_m=std::max(p.min_clearance+0.05f,p.esdf_openness_gate_m);
+  dw.esdf_openness_delta_m=std::clamp(p.esdf_openness_delta_m,0.05f,0.30f);
+  dw.w_arm_accel=std::max(0.f,p.w_arm_accel);
+  dw.w_arm_comfort=std::max(0.f,p.w_arm_comfort);
+  dw.w_arm_limit_margin=std::max(0.f,p.w_arm_limit_margin);
+  dw.arm_limit_margin_rad=std::clamp(p.arm_limit_margin_rad,0.05f,0.50f);
+  for(int j=0;j<6;++j)dw.prev_arm_vel[j]=p.prev_arm_vel[j];
   dw.base_height=p.base_height_m;dw.w_unknown=p.w_unknown;
   dw.unknown_fraction_limit=p.unknown_fraction_speed_limit;
   dw.unknown_max_speed=p.unknown_max_speed_m_s;
@@ -904,6 +1026,7 @@ Candidate SplineDialMppi::solve(const go_planner_common::WholeBodyState& start,
   dw.enable_mixed_priors=p.enable_mixed_priors?1:0;
   dw.enable_reverse_prior=(p.enable_reverse_prior||p.prefer_reverse||!obstacles.empty())?1:0;
   dw.prefer_reverse=p.prefer_reverse?1:0;
+  dw.use_neutral_arm_seed=p.use_neutral_arm_seed?1:0;
   for(int i=0;i<kHorizonSteps;++i)dw.step_dt[i]=step_dts[i];
   for(int i=0;i<=kHorizonSteps;++i)dw.step_t[i]=step_t[i];
   for(int d=0;d<9;++d)dw.noise[d]=p.control_noise[d];

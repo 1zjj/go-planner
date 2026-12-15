@@ -117,6 +117,19 @@ constexpr double kMidHeightSideRightArm[6] = {
 constexpr double kMidHeightSideLeftArm[6] = {
     0.9866, 1.4535, -1.7136, -0.5744, -0.6654, 0.7711};
 
+// De-biased neutral sagittal-plane vertical posture (q1=0, q4=0, q6=pi/2):
+//   - rod_z in [0.253, 1.753] m, |y_rod| <= 0.001 m, min_self = +0.057 m,
+//     limit_margin = 0.524 rad; linear path to kMidHeightCenteredArm stays in y=0 plane.
+constexpr double kNeutralVertArm[6] = {
+    0.0000, 1.2656, -1.3219, 0.0000, 0.1432, 1.5708};
+
+// Symmetric left/right low longitudinal mirror pair for <= 1.05 m low beams:
+//   - rod_z in [0.784, 0.785] m, rod_y = +/-0.174 m, min_self = +0.083 m, |q1| = 0.578 rad.
+constexpr double kLowRightMirrorArm[6] = {
+    -0.5784, 0.0800, -0.0800, 1.5355, -0.9888, 1.5168};
+constexpr double kLowLeftMirrorArm[6] = {
+    0.5784, 0.0800, -0.0800, -1.5355, -0.9888, -1.5168};
+
 }  // namespace go_planner_common
 
 #undef GO_PLANNER_HOST_DEVICE

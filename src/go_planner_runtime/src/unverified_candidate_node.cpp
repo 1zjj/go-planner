@@ -130,6 +130,14 @@ class CandidateNode {
     parameters_.control_noise[1] = 0.0f;
     parameters_.smoothness_weight = private_nh_.param("smoothness_weight", 0.35f);
     parameters_.w_arm_vel = private_nh_.param("w_arm_vel", 0.35f);
+    parameters_.use_neutral_arm_seed = private_nh_.param("use_neutral_arm_seed", false);
+    parameters_.w_esdf_openness = private_nh_.param("w_esdf_openness", 0.0f);
+    parameters_.esdf_openness_gate_m = private_nh_.param("esdf_openness_gate_m", 0.38f);
+    parameters_.esdf_openness_delta_m = private_nh_.param("esdf_openness_delta_m", 0.15f);
+    parameters_.w_arm_accel = private_nh_.param("w_arm_accel", 0.0f);
+    parameters_.w_arm_comfort = private_nh_.param("w_arm_comfort", 0.0f);
+    parameters_.w_arm_limit_margin = private_nh_.param("w_arm_limit_margin", 0.0f);
+    parameters_.arm_limit_margin_rad = private_nh_.param("arm_limit_margin_rad", 0.25f);
     base_seed_ = static_cast<std::uint32_t>(std::max(1, private_nh_.param("seed", 1)));
     parameters_.seed = base_seed_;
     filter_self_returns_in_map_ = private_nh_.param("filter_self_returns_in_map", true);
@@ -1081,6 +1089,53 @@ class CandidateNode {
         go_planner_common::kMidHeightCenteredArm[0], go_planner_common::kMidHeightCenteredArm[1],
         go_planner_common::kMidHeightCenteredArm[2], go_planner_common::kMidHeightCenteredArm[3],
         go_planner_common::kMidHeightCenteredArm[4], go_planner_common::kMidHeightCenteredArm[5]}};
+    constexpr std::array<double, 6> kNeutralVertArm{{
+        go_planner_common::kNeutralVertArm[0], go_planner_common::kNeutralVertArm[1],
+        go_planner_common::kNeutralVertArm[2], go_planner_common::kNeutralVertArm[3],
+        go_planner_common::kNeutralVertArm[4], go_planner_common::kNeutralVertArm[5]}};
+    constexpr std::array<double, 6> kLowRightArm{{
+        go_planner_common::kLowRightMirrorArm[0], go_planner_common::kLowRightMirrorArm[1],
+        go_planner_common::kLowRightMirrorArm[2], go_planner_common::kLowRightMirrorArm[3],
+        go_planner_common::kLowRightMirrorArm[4], go_planner_common::kLowRightMirrorArm[5]}};
+    constexpr std::array<double, 6> kLowLeftArm{{
+        go_planner_common::kLowLeftMirrorArm[0], go_planner_common::kLowLeftMirrorArm[1],
+        go_planner_common::kLowLeftMirrorArm[2], go_planner_common::kLowLeftMirrorArm[3],
+        go_planner_common::kLowLeftMirrorArm[4], go_planner_common::kLowLeftMirrorArm[5]}};
+    // In neutral-seed mode, choose left vs right low-duck mirror dynamically from local scan
+    // left/right openness (zero default right bias) ONLY outside LOW regime, then latch while
+    // ducking under a low beam so q1/q4/q6 never flip-flop +/-3 rad mid-passage.
+    if (parameters_.use_neutral_arm_seed) {
+      if (ceiling_regime != go_planner_topology::CeilingRegime::LOW) {
+        low_duck_side_latched_ = false;
+      }
+      if (!low_duck_side_latched_) {
+        const double cy = std::cos(start.yaw), sy = std::sin(start.yaw);
+        const double z_floor = z_base - base_height_m_;
+        double left_min = 1.20, right_min = 1.20;
+        for (const auto& scan_pts : recent_overhead_scans_) {
+          for (const auto& pt : scan_pts) {
+            const double pz_rel = pt[2] - z_floor;
+            if (pz_rel < 0.35 || pz_rel > 1.35) continue;
+            const double dx = pt[0] - start.x, dy = pt[1] - start.y;
+            const double xl = cy * dx + sy * dy;
+            const double yl = -sy * dx + cy * dy;
+            if (xl < -0.50 || xl > 1.50) continue;
+            if (yl > 0.15 && yl < left_min) left_min = yl;
+            if (yl < -0.15 && (-yl) < right_min) right_min = -yl;
+          }
+        }
+        if (right_min + 0.12 < left_min) low_duck_prefer_left_ = true;
+        else if (left_min + 0.12 < right_min) low_duck_prefer_left_ = false;
+        else low_duck_prefer_left_ = (start.arm[0] >= 0.0);
+        if (ceiling_regime == go_planner_topology::CeilingRegime::LOW) {
+          low_duck_side_latched_ = true;
+        }
+      }
+    }
+    const std::array<double, 6>& active_low_arm =
+        parameters_.use_neutral_arm_seed
+            ? (low_duck_prefer_left_ ? kLowLeftArm : kLowRightArm)
+            : kHomotopicLowArm;
 
     // Continuous heading target & error against visibility-checked safe lookahead.
     double fov_target_yaw = solver_goal.yaw;
@@ -1152,16 +1207,21 @@ class CandidateNode {
       }
     }
     const bool allow_vert_in_low_long = vert_in_low_long_active_;
-    const bool want_mid_height_idle = use_low_long_mode && mid_ceiling_zone;
+    const bool want_mid_height_idle = parameters_.use_neutral_arm_seed
+        ? (use_low_long_mode && !allow_vert_in_low_long &&
+           ceiling_regime != go_planner_topology::CeilingRegime::LOW)
+        : (use_low_long_mode && mid_ceiling_zone);
     const bool want_low_long_idle =
         use_low_long_mode && !allow_vert_in_low_long && !want_mid_height_idle;
     const bool want_vertical_idle =
         !on_stairs_mode && overhead_clear &&
         (allow_vert_in_low_long || (!use_low_long_mode && (narrow_ahead || large_heading_turn)));
     const bool want_compact_idle = want_vertical_idle || want_mid_height_idle || want_low_long_idle;
-    const std::array<double, 6>& active_vert_arm = use_low_long_mode ? kHomotopicVertArm : kVertPosArm;
+    const std::array<double, 6>& active_vert_arm = use_low_long_mode
+        ? (parameters_.use_neutral_arm_seed ? kNeutralVertArm : kHomotopicVertArm)
+        : kVertPosArm;
     const std::array<double, 6>& ceiling_default_arm =
-        want_mid_height_idle ? kMidHeightArm : kHomotopicLowArm;
+        want_mid_height_idle ? kMidHeightArm : active_low_arm;
     const std::array<double, 6>& compact_idle_arm =
         want_vertical_idle ? active_vert_arm : ceiling_default_arm;
     double max_arm_err_vert = 0.0;
@@ -1178,7 +1238,7 @@ class CandidateNode {
     }
     double low_arm_max_err = 0.0;
     for (int j = 0; j < 6; ++j) {
-      low_arm_max_err = std::max(low_arm_max_err, std::fabs(start.arm[j] - kHomotopicLowArm[j]));
+      low_arm_max_err = std::max(low_arm_max_err, std::fabs(start.arm[j] - active_low_arm[j]));
     }
     // Only trigger mandatory overhead lowering throttle when the rod exceeds z_ceil_m - 0.08 m
     // AND has NOT already converged to the safe low flat posture (< 0.25 rad, clearance >= 0.03 m).
@@ -1369,7 +1429,11 @@ class CandidateNode {
           (vert_in_low_long_active_ || in_place_yaw_err > 0.55 || consecutive_mppi_failures_ >= 3);
       const std::array<double, 6>& target_arm =
           need_vert_in_place ? active_vert_arm
-                             : (mid_ceiling_zone ? kMidHeightArm : kHomotopicLowArm);
+                             : ((mid_ceiling_zone ||
+                                 (parameters_.use_neutral_arm_seed &&
+                                  ceiling_regime != go_planner_topology::CeilingRegime::LOW))
+                                    ? kMidHeightArm
+                                    : active_low_arm);
       const double in_place_elapsed =
           escape_phase_since_.isZero() ? 0.0 : (now - escape_phase_since_).toSec();
       const double disp_x = start.x - in_place_anchor_xy_[0];
@@ -1461,8 +1525,8 @@ class CandidateNode {
       // Preserve current safe arm posture on BACKTRACK entry; only bias to low sagittal pose
       // under a very low ceiling (z_ceil_m <= 1.25 m), or mid-height under a mid ceiling.
       if (use_low_long_mode && ceiling_regime == go_planner_topology::CeilingRegime::LOW) {
-        escape_backtrack_arm_ = kHomotopicLowArm;
-      } else if (use_low_long_mode && mid_ceiling_zone) {
+        escape_backtrack_arm_ = active_low_arm;
+      } else if (use_low_long_mode && (mid_ceiling_zone || parameters_.use_neutral_arm_seed)) {
         escape_backtrack_arm_ = kMidHeightArm;
       } else {
         escape_backtrack_arm_ = start.arm;
@@ -1547,7 +1611,11 @@ class CandidateNode {
         solver_goal.arm = compact_allow_vert
             ? active_vert_arm
             : (use_low_long_mode
-                   ? (mid_ceiling_zone ? kMidHeightArm : kHomotopicLowArm)
+                   ? ((mid_ceiling_zone ||
+                       (parameters_.use_neutral_arm_seed &&
+                        ceiling_regime != go_planner_topology::CeilingRegime::LOW))
+                          ? kMidHeightArm
+                          : active_low_arm)
                    : escape_backtrack_arm_);
       }
     }
@@ -1684,13 +1752,19 @@ class CandidateNode {
           // mandatory lowering; when holding vertical inside open-sky bends, retain ~1.2.
           if (allow_vert_in_low_long && !ceiling_height_exceeded) {
             solve_params.arm_goal_weight = std::max(adaptive_arm_w, 1.20f);
+          } else if (parameters_.use_neutral_arm_seed && !ceiling_height_exceeded) {
+            // In ESDF-openness + comfort mode, keep arm_goal_weight gentle so local 3D ESDF
+            // openness guidance steers smoothly around obstacles without rigid-seed tug-of-war.
+            solve_params.arm_goal_weight = std::min(adaptive_arm_w, 0.85f);
           } else {
             solve_params.arm_goal_weight = adaptive_arm_w;
           }
           if (initial_low_long_stow || allow_vert_in_low_long || want_mid_height_idle ||
               ceiling_height_exceeded || effective_clearance_m < 0.15) {
+            const float arm_noise_floor =
+                (parameters_.use_neutral_arm_seed && !ceiling_height_exceeded) ? 0.30f : 0.42f;
             for (int j = 3; j < go_planner_mppi::kControlDim; ++j) {
-              solve_params.control_noise[j] = std::max(solve_params.control_noise[j], 0.42f);
+              solve_params.control_noise[j] = std::max(solve_params.control_noise[j], arm_noise_floor);
             }
           }
           if (ceiling_height_exceeded) {
@@ -1698,7 +1772,16 @@ class CandidateNode {
             // mandatory lowering ahead of 0.95-1.05 m beams finishes briskly before arrival.
             solve_params.arm_goal_weight = std::max(solve_params.arm_goal_weight, 14.0f);
             solve_params.smoothness_weight = std::min(solve_params.smoothness_weight, 0.25f);
-            solve_params.w_arm_vel = std::min(solve_params.w_arm_vel, 0.05f);
+            solve_params.w_arm_vel = parameters_.use_neutral_arm_seed
+                ? std::min(solve_params.w_arm_vel, 0.18f)
+                : std::min(solve_params.w_arm_vel, 0.05f);
+            if (parameters_.w_arm_comfort > 0.f) {
+              // Yield comfort regression during mandatory low-beam ducking.
+              solve_params.w_arm_comfort *= 0.20f;
+            }
+            if (parameters_.w_arm_accel > 0.f) {
+              solve_params.w_arm_accel *= 0.50f;
+            }
           }
           if (initial_low_long_stow && effective_clearance_m > 0.12) {
             solve_params.arm_goal_weight = std::max(solve_params.arm_goal_weight, 2.5f);
@@ -1808,6 +1891,14 @@ class CandidateNode {
     } else {
       in_place_pullback_latched_ = false;
       in_place_pullback_since_ = ros::Time(0);
+    }
+    // Pass previous cycle's arm velocity for continuous step-0 acceleration smoothing.
+    if (solve_params.w_arm_accel > 0.f && warm_start_valid_ && !warm_controls_.empty()) {
+      for (int j = 0; j < 6; ++j) {
+        solve_params.prev_arm_vel[j] = warm_controls_[0][3 + j];
+      }
+    } else {
+      solve_params.prev_arm_vel.fill(0.f);
     }
     const std::string guide_diagnostic =
         " astar_status=" + std::string(go_planner_topology::astar_status_name(guide_result.status)) +
@@ -2311,6 +2402,8 @@ class CandidateNode {
   ros::Time in_place_stall_since_, in_place_pullback_since_, last_force_replan_warm_reset_, shield_state_stamp_;
   ros::Time overhead_clear_since_, sharp_sbend_since_;
   bool vert_in_low_long_active_{false};
+  bool low_duck_prefer_left_{true};
+  bool low_duck_side_latched_{false};
   std::string shield_reason_;
   double shield_raw_clearance_m_{std::numeric_limits<double>::quiet_NaN()};
   bool have_shield_state_{false};
